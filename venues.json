@@ -1,0 +1,576 @@
+{
+ "3673": {
+  "name": "Lumen Field",
+  "city": "Seattle",
+  "state": "WA",
+  "country": "USA",
+  "indoor": false,
+  "grass": false,
+  "homes": {
+   "SEA": 8
+  },
+  "lat": 47.60621,
+  "lon": -122.33207,
+  "tz": "America/Los_Angeles",
+  "geo": "Seattle, Washington"
+ },
+ "9119": {
+  "name": "Melbourne Cricket Ground",
+  "city": "Melbourne",
+  "state": "VIC",
+  "country": "Australia",
+  "indoor": false,
+  "grass": true,
+  "homes": {
+   "LAR": 1
+  },
+  "lat": -37.814,
+  "lon": 144.96332,
+  "tz": "Australia/Melbourne",
+  "geo": "Melbourne, Victoria"
+ },
+ "3874": {
+  "name": "Paycor Stadium",
+  "city": "Cincinnati",
+  "state": "OH",
+  "country": "USA",
+  "indoor": false,
+  "grass": false,
+  "homes": {
+   "CIN": 6
+  },
+  "lat": 39.12711,
+  "lon": -84.51439,
+  "tz": "America/New_York",
+  "geo": "Cincinnati, Ohio"
+ },
+ "3727": {
+  "name": "Ford Field",
+  "city": "Detroit",
+  "state": "MI",
+  "country": "USA",
+  "indoor": true,
+  "grass": false,
+  "homes": {
+   "DET": 7
+  },
+  "lat": 42.33143,
+  "lon": -83.04575,
+  "tz": "America/Detroit",
+  "geo": "Detroit, Michigan"
+ },
+ "3810": {
+  "name": "Nissan Stadium",
+  "city": "Nashville",
+  "state": "TN",
+  "country": "USA",
+  "indoor": false,
+  "grass": false,
+  "homes": {
+   "TEN": 6
+  },
+  "lat": 36.16589,
+  "lon": -86.78444,
+  "tz": "America/Chicago",
+  "geo": "Nashville, Tennessee"
+ },
+ "3812": {
+  "name": "Lucas Oil Stadium",
+  "city": "Indianapolis",
+  "state": "IN",
+  "country": "USA",
+  "indoor": true,
+  "grass": false,
+  "homes": {
+   "IND": 6
+  },
+  "lat": 39.76838,
+  "lon": -86.15804,
+  "tz": "America/Indiana/Indianapolis",
+  "geo": "Indianapolis, Indiana"
+ },
+ "3752": {
+  "name": "Acrisure Stadium",
+  "city": "Pittsburgh",
+  "state": "PA",
+  "country": "USA",
+  "indoor": false,
+  "grass": true,
+  "homes": {
+   "PIT": 6
+  },
+  "lat": 40.44062,
+  "lon": -79.99589,
+  "tz": "America/New_York",
+  "geo": "Pittsburgh, Pennsylvania"
+ },
+ "3628": {
+  "name": "Bank of America Stadium",
+  "city": "Charlotte",
+  "state": "NC",
+  "country": "USA",
+  "indoor": false,
+  "grass": false,
+  "homes": {
+   "CAR": 6
+  },
+  "lat": 35.22709,
+  "lon": -80.84313,
+  "tz": "America/New_York",
+  "geo": "Charlotte, North Carolina"
+ },
+ "3712": {
+  "name": "EverBank Stadium",
+  "city": "Jacksonville",
+  "state": "FL",
+  "country": "USA",
+  "indoor": false,
+  "grass": true,
+  "homes": {
+   "JAX": 5
+  },
+  "lat": 30.33218,
+  "lon": -81.65565,
+  "tz": "America/New_York",
+  "geo": "Jacksonville, Florida"
+ },
+ "3891": {
+  "name": "Reliant Stadium",
+  "city": "Houston",
+  "state": "TX",
+  "country": "USA",
+  "indoor": true,
+  "grass": false,
+  "homes": {
+   "HOU": 6
+  },
+  "lat": 29.76328,
+  "lon": -95.36327,
+  "tz": "America/Chicago",
+  "geo": "Houston, Texas"
+ },
+ "6501": {
+  "name": "Allegiant Stadium",
+  "city": "Las Vegas",
+  "state": "NV",
+  "country": "USA",
+  "indoor": true,
+  "grass": true,
+  "homes": {
+   "LV": 6
+  },
+  "lat": 36.17497,
+  "lon": -115.13722,
+  "tz": "America/Los_Angeles",
+  "geo": "Las Vegas, Nevada"
+ },
+ "5239": {
+  "name": "U.S. Bank Stadium",
+  "city": "Minneapolis",
+  "state": "MN",
+  "country": "USA",
+  "indoor": true,
+  "grass": false,
+  "homes": {
+   "MIN": 6
+  },
+  "lat": 44.97997,
+  "lon": -93.26384,
+  "tz": "America/Chicago",
+  "geo": "Minneapolis, Minnesota"
+ },
+ "3806": {
+  "name": "Lincoln Financial Field",
+  "city": "Philadelphia",
+  "state": "PA",
+  "country": "USA",
+  "indoor": false,
+  "grass": true,
+  "homes": {
+   "PHI": 7
+  },
+  "lat": 39.95238,
+  "lon": -75.16362,
+  "tz": "America/New_York",
+  "geo": "Philadelphia, Pennsylvania"
+ },
+ "7065": {
+  "name": "SoFi Stadium",
+  "city": "Inglewood",
+  "state": "CA",
+  "country": "USA",
+  "indoor": false,
+  "grass": false,
+  "homes": {
+   "LAC": 6,
+   "LAR": 6
+  },
+  "lat": 33.96168,
+  "lon": -118.35313,
+  "tz": "America/Los_Angeles",
+  "geo": "Inglewood, California",
+  "indoor_override": true
+ },
+ "3839": {
+  "name": "MetLife Stadium",
+  "city": "East Rutherford",
+  "state": "NJ",
+  "country": "USA",
+  "indoor": false,
+  "grass": false,
+  "homes": {
+   "NYG": 7,
+   "NYJ": 6
+  },
+  "lat": 40.83399,
+  "lon": -74.09709,
+  "tz": "America/New_York",
+  "geo": "East Rutherford, New Jersey"
+ },
+ "3622": {
+  "name": "Arrowhead Stadium",
+  "city": "Kansas City",
+  "state": "MO",
+  "country": "USA",
+  "indoor": false,
+  "grass": true,
+  "homes": {
+   "KC": 5
+  },
+  "lat": 39.09973,
+  "lon": -94.57857,
+  "tz": "America/Chicago",
+  "geo": "Kansas City, Missouri"
+ },
+ "11938": {
+  "name": "Highmark Stadium",
+  "city": "Orchard Park",
+  "state": "NY",
+  "country": "USA",
+  "indoor": false,
+  "grass": true,
+  "homes": {
+   "BUF": 6
+  },
+  "lat": 42.76756,
+  "lon": -78.74392,
+  "tz": "America/New_York",
+  "geo": "Orchard Park, New York"
+ },
+ "5348": {
+  "name": "Mercedes-Benz Stadium",
+  "city": "Atlanta",
+  "state": "GA",
+  "country": "USA",
+  "indoor": true,
+  "grass": false,
+  "homes": {
+   "ATL": 6
+  },
+  "lat": 33.749,
+  "lon": -84.38798,
+  "tz": "America/New_York",
+  "geo": "Atlanta, Georgia"
+ },
+ "3933": {
+  "name": "Soldier Field",
+  "city": "Chicago",
+  "state": "IL",
+  "country": "USA",
+  "indoor": false,
+  "grass": true,
+  "homes": {
+   "CHI": 7
+  },
+  "lat": 41.85003,
+  "lon": -87.65005,
+  "tz": "America/Chicago",
+  "geo": "Chicago, Illinois"
+ },
+ "3738": {
+  "name": "Gillette Stadium",
+  "city": "Foxborough",
+  "state": "MA",
+  "country": "USA",
+  "indoor": false,
+  "grass": false,
+  "homes": {
+   "NE": 6
+  },
+  "lat": 42.06538,
+  "lon": -71.24783,
+  "tz": "America/New_York",
+  "geo": "Foxborough, Massachusetts"
+ },
+ "3886": {
+  "name": "Raymond James Stadium",
+  "city": "Tampa",
+  "state": "FL",
+  "country": "USA",
+  "indoor": false,
+  "grass": true,
+  "homes": {
+   "TB": 7
+  },
+  "lat": 27.94752,
+  "lon": -82.45843,
+  "tz": "America/New_York",
+  "geo": "Tampa, Florida"
+ },
+ "3814": {
+  "name": "M&T Bank Stadium",
+  "city": "Baltimore",
+  "state": "MD",
+  "country": "USA",
+  "indoor": false,
+  "grass": true,
+  "homes": {
+   "BAL": 6
+  },
+  "lat": 39.29038,
+  "lon": -76.61219,
+  "tz": "America/New_York",
+  "geo": "Baltimore, Maryland"
+ },
+ "3937": {
+  "name": "Empower Field at Mile High",
+  "city": "Denver",
+  "state": "CO",
+  "country": "USA",
+  "indoor": false,
+  "grass": true,
+  "homes": {
+   "DEN": 6
+  },
+  "lat": 39.73915,
+  "lon": -104.9847,
+  "tz": "America/Denver",
+  "geo": "Denver, Colorado"
+ },
+ "3687": {
+  "name": "AT&T Stadium",
+  "city": "Arlington",
+  "state": "TX",
+  "country": "USA",
+  "indoor": true,
+  "grass": false,
+  "homes": {
+   "DAL": 6
+  },
+  "lat": 32.73569,
+  "lon": -97.10807,
+  "tz": "America/Chicago",
+  "geo": "Arlington, Texas"
+ },
+ "3970": {
+  "name": "State Farm Stadium",
+  "city": "Glendale",
+  "state": "AZ",
+  "country": "USA",
+  "indoor": true,
+  "grass": true,
+  "homes": {
+   "ARI": 6
+  },
+  "lat": 33.53865,
+  "lon": -112.18599,
+  "tz": "America/Phoenix",
+  "geo": "Glendale, Arizona"
+ },
+ "4738": {
+  "name": "Levi's Stadium",
+  "city": "Santa Clara",
+  "state": "CA",
+  "country": "USA",
+  "indoor": false,
+  "grass": true,
+  "homes": {
+   "SF": 7
+  },
+  "lat": 37.35411,
+  "lon": -121.95524,
+  "tz": "America/Los_Angeles",
+  "geo": "Santa Clara, California"
+ },
+ "3798": {
+  "name": "Lambeau Field",
+  "city": "Green Bay",
+  "state": "WI",
+  "country": "USA",
+  "indoor": false,
+  "grass": true,
+  "homes": {
+   "GB": 6
+  },
+  "lat": 44.51916,
+  "lon": -88.01983,
+  "tz": "America/Chicago",
+  "geo": "Green Bay, Wisconsin"
+ },
+ "3679": {
+  "name": "Huntington Bank Field",
+  "city": "Cleveland",
+  "state": "OH",
+  "country": "USA",
+  "indoor": false,
+  "grass": true,
+  "homes": {
+   "CLE": 7
+  },
+  "lat": 41.4995,
+  "lon": -81.69541,
+  "tz": "America/New_York",
+  "geo": "Cleveland, Ohio"
+ },
+ "3948": {
+  "name": "Hard Rock Stadium",
+  "city": "Miami Gardens",
+  "state": "FL",
+  "country": "USA",
+  "indoor": false,
+  "grass": true,
+  "homes": {
+   "MIA": 6
+  },
+  "lat": 25.94204,
+  "lon": -80.2456,
+  "tz": "America/New_York",
+  "geo": "Miami Gardens, Florida"
+ },
+ "3719": {
+  "name": "Northwest Stadium",
+  "city": "Landover",
+  "state": "MD",
+  "country": "USA",
+  "indoor": false,
+  "grass": true,
+  "homes": {
+   "WSH": 6
+  },
+  "lat": 38.934,
+  "lon": -76.89664,
+  "tz": "America/New_York",
+  "geo": "Landover, Maryland"
+ },
+ "11931": {
+  "name": "Maracan\u00e3 Stadium",
+  "city": "Rio De Janeiro",
+  "state": null,
+  "country": "Brazil",
+  "indoor": false,
+  "grass": true,
+  "homes": {
+   "DAL": 1
+  },
+  "lat": -22.90642,
+  "lon": -43.18223,
+  "tz": "America/Sao_Paulo",
+  "geo": "Rio de Janeiro, Rio de Janeiro"
+ },
+ "3493": {
+  "name": "Caesars Superdome",
+  "city": "New Orleans",
+  "state": "LA",
+  "country": "USA",
+  "indoor": true,
+  "grass": false,
+  "homes": {
+   "NO": 6
+  },
+  "lat": 29.95465,
+  "lon": -90.07507,
+  "tz": "America/Chicago",
+  "geo": "New Orleans, Louisiana"
+ },
+ "5534": {
+  "name": "Tottenham Hotspur Stadium",
+  "city": "London",
+  "state": null,
+  "country": "England",
+  "indoor": false,
+  "grass": true,
+  "homes": {
+   "WSH": 1,
+   "JAX": 1
+  },
+  "lat": 51.50853,
+  "lon": -0.12574,
+  "tz": "Europe/London",
+  "geo": "London, England"
+ },
+ "2455": {
+  "name": "Wembley Stadium",
+  "city": "London",
+  "state": null,
+  "country": "England",
+  "indoor": false,
+  "grass": true,
+  "homes": {
+   "JAX": 1
+  },
+  "lat": 51.50853,
+  "lon": -0.12574,
+  "tz": "Europe/London",
+  "geo": "London, England"
+ },
+ "1781": {
+  "name": "Stade de France",
+  "city": "Saint-Denis",
+  "state": null,
+  "country": "France",
+  "indoor": false,
+  "grass": true,
+  "homes": {
+   "NO": 1
+  },
+  "lat": 48.93564,
+  "lon": 2.35387,
+  "tz": "Europe/Paris",
+  "geo": "Saint-Denis, \u00cele-de-France Region"
+ },
+ "1353": {
+  "name": "Santiago Bernab\u00e9u",
+  "city": "Madrid",
+  "state": null,
+  "country": "Spain",
+  "indoor": true,
+  "grass": true,
+  "homes": {
+   "ATL": 1
+  },
+  "lat": 40.4165,
+  "lon": -3.70256,
+  "tz": "Europe/Madrid",
+  "geo": "Madrid, Madrid"
+ },
+ "11930": {
+  "name": "FC Bayern Munich Stadium",
+  "city": "Munich",
+  "state": null,
+  "country": "Germany",
+  "indoor": false,
+  "grass": true,
+  "homes": {
+   "DET": 1
+  },
+  "lat": 48.13743,
+  "lon": 11.57549,
+  "tz": "Europe/Berlin",
+  "geo": "Munich, Bavaria"
+ },
+ "8219": {
+  "name": "Estadio Banorte",
+  "city": "Mexico City",
+  "state": null,
+  "country": "Mexico",
+  "indoor": false,
+  "grass": true,
+  "homes": {
+   "SF": 1
+  },
+  "lat": 19.42847,
+  "lon": -99.12766,
+  "tz": "America/Mexico_City",
+  "geo": "Mexico City, Mexico City"
+ }
+}

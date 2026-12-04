@@ -1,0 +1,1 @@
+{"temp_f": 34.2, "precip_mm_h": 4.4, "snow_cm": 0.0, "wind_mph": 17.2, "gust_mph": 36.5, "source": "https://archive-api.open-meteo.com/v1/archive", "kind": "observed/reanalysis", "fetched_at": "2026-12-04T21:02:39.017214+00:00"}

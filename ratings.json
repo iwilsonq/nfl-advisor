@@ -1,0 +1,1745 @@
+{
+ "updated_at": "2026-12-04 1:20 PM PT",
+ "method": {
+  "summary": "Ridge regression on this season's 180 completed games (weeks 1-13 through the Thu Dec 3 game), scoring each team's points as league mean + own offense - opponent defense + half the home edge, with each team's QB effect taken out first and a light preseason win-total prior.",
+  "scale": "Overall = expected margin vs a league-average team on a neutral field, in points. Offense/defense = points scored above / allowed below average (positive defense = better). Overall = offense + defense. Offense includes the current starting QB; ratings centered to mean 0.",
+  "data": "All 180 completed 2026 regular-season games (ESPN). Margins capped at 24 (excess removed symmetrically). 9 neutral-site games (international) get no home edge.",
+  "prior": "Preseason DraftKings win totals (RotoWire, pre-Week 1) converted at 2.1 pts of margin per win above the league mean; prior set net of the Week 1 starting QB. Ridge penalty = 6 games of pseudo-data per parameter, roughly 35% weight on the prior for a team with 11-12 games. Chosen by Caitlyn, not tuned.",
+  "hfa": "Flat HFA (1.5, Denver 2.0) retired Dec 4, 2026. Per-game home edge = base_home + situational sum, with the situational sum capped at ±1.5 pts. base_home is fitted jointly with the ratings: -0.18 pts this season (SE about 1 pt). Neutral-site games get no base_home but keep team-specific factors.",
+  "qb": "Each QB has an estimated value in points vs an average starter (Caitlyn's estimates from reputation, this season's net yards per attempt, and role). Per-game QB effect is attempt-weighted and removed before fitting; the current starter is added back to offense. QB value in the table = starter minus named backup. Unlisted backups default to -3.5.",
+  "non_qb": "Non-QB values (0.5 to 1.5) are Caitlyn's estimates. Season-long absences (Nacua, Hutchinson, Slater, McLaurin, Burns) are already in the results; apply value only to a change in availability from here.",
+  "implied_spread": "raw = home overall - away overall + base_home (0 at neutral sites); final = raw + capped situational sum (+ availability adjustments). Positive = home favored.",
+  "implied_total": "2 x league_avg_ppg + home offense - away defense + away offense - home defense. Crude: ignores pace, weather, and totals-specific QB effects; on the Dec 6 slate it ran about 2 pts above market on average.",
+  "limits": "Questionable QBs (ATL, LAC, LAR, SF) are rated at QB1; apply the scenario at pick time. QB values, non-QB values, and the prior conversion are estimates, not measured.",
+  "situational": {
+   "script": "/home/box/agent-data/caitlyn/situational.py",
+   "factors_file": "/home/box/agent-data/caitlyn/factors.json",
+   "source": "Book pages p12-p15 (2022-23 values), transcribed verbatim by Ian on Dec 4, 2026 at 1:06 PM PT.",
+   "units": "S and E 0.20 pts each; QB W 0.15 pts each; W-list cold/rain decimals treated as points (heading is 0.20/W; unit is ambiguous).",
+   "implemented": [
+    "turf same/opposite",
+    "same division",
+    "different conference",
+    "home TNF +2, home SNF +4, home MNF +2; Saturday night 0; coming off Thursday night 0",
+    "off MNF: home-then-home 0, home-then-away +4 opponent, away-then-home +6 opponent, away-then-away +8 opponent",
+    "3rd away game in 4 +2 home",
+    "off home OT +4 opponent, off away OT +2 opponent",
+    "bye tiers from current overall: < -2 is +4/+5 away; -2 to +4 is +5/+6 away; > +4 is +7/+8 away",
+    "playoff bye +1 home (no 2026 playoff games yet)",
+    "Super Bowl LX carryover: SEA winner, NE loser (Feb 8, 2026). First game +4 team (winner) or +4 opponent (loser); games 2-4 +2",
+    "travel 2000+ mi",
+    "regional pairs as listed (LV/LA = LV vs LAR or LAC)",
+    "10:00 a.m. PT window: West +2 / Mountain +1 to opponent",
+    "night games (venue west of home zone): East +6, Central +3, Mountain +1 to opponent",
+    "2nd straight game 2+ zones away +2 home",
+    "bounce back 19+/29+",
+    "losing streak 2+ (direction is a guess: +1 E to the team on the streak)",
+    "playoff stakes: +1 E to the alive team when the other is mathematically out (7 conference teams already have more wins than it can finish with). No Week 13 team is out yet.",
+    "warm-to-cold step table (35/30/25/20/15/10F)",
+    "cold-dome 30-20 / 20-10 / 10-5F (below 5F keeps 0.75)",
+    "rain / hard rain",
+    "Josh Allen QB W (+1 hot or dome, -1 cold; hot 80F+, cold 35F-). Aaron Rodgers is not on a 2026 roster (released Nov 25) and is not applied."
+   ],
+   "not_implemented": [
+    "Matchup situations (variable)",
+    "Snow and heavy wind (variable; recorded for totals only)",
+    "E: coaching movements, player movements, importance of the game, results history",
+    "Aaron Rodgers QB W (not on a roster)"
+   ],
+   "weather": "Open-Meteo archive (past games) and forecast (Week 13) at venue-city coordinates; kickoff-hour temperature, mean precip over 3 hours; fetched Dec 4, 2026 ~1:00 PM PT",
+   "bye_cutoffs": {
+    "below_average": "overall < -2",
+    "average": "-2 to +4 inclusive",
+    "great": "overall > +4"
+   }
+  },
+  "backtest": {
+   "rolling": "fit on weeks < k, predict week k, k=3..13 (148 games). Uses each game's actual QBs, so all models get hindsight on QB availability",
+   "results": {
+    "flat_hfa": {
+     "mae": 8.801,
+     "ats": "76-68-4"
+    },
+    "fitted_base_only": {
+     "mae": 8.765,
+     "ats": "81-63-4"
+    },
+    "base_plus_factors": {
+     "mae": 8.782,
+     "ats": "78-66-4"
+    },
+    "base_plus_capped_factors": {
+     "mae": 8.78,
+     "ats": "79-65-4"
+    },
+    "market_closing_line_mae": 8.814
+   },
+   "leave_one_week_out": {
+    "flat_hfa": {
+     "mae": 9.243,
+     "ats": "94-81-5"
+    },
+    "fitted_base_only": {
+     "mae": 9.217,
+     "ats": "101-74-5"
+    },
+    "base_plus_factors": {
+     "mae": 9.244,
+     "ats": "97-78-5"
+    },
+    "base_plus_capped_factors": {
+     "mae": 9.241,
+     "ats": "97-78-5"
+    }
+   },
+   "paired_mae_diff_rolling": {
+    "factors_minus_base": "+0.017",
+    "capped_minus_base": "+0.015",
+    "note": "After patching the book rules. Still well inside noise (previous cap vs base was +0.004, SE 0.06)."
+   },
+   "factor_signal": "Regressing out-of-sample residuals on the factor sum gives slope 0.36 (SE 1.22); 1.0 would mean the book values are right, 0 no signal. Inconclusive.",
+   "conclusion": "No version is distinguishable from another at this sample size. After the book-accurate patch, capped factors are 0.015 MAE worse than base-only on the rolling test (was 0.004). Still noise. Kept: fitted base (−0.18) + capped factors, unchanged from Ian's request to use the tables. The raw line without factors is shown beside it. Backtest rerun Fri Dec 4, 1:20 PM PT; cheap, same method as before. Bye tiers used current (week-13) overall ratings, a mild leak on the 24 bye applications."
+  }
+ },
+ "league_avg_ppg": 23.05,
+ "teams": [
+  {
+   "team": "San Francisco 49ers",
+   "abbr": "SF",
+   "record": "10-1",
+   "games": 11,
+   "point_diff": 113,
+   "overall": 8.7,
+   "offense": 6.9,
+   "defense": 1.8,
+   "starting_qb": "Brock Purdy",
+   "backup_qb": "Mac Jones",
+   "qb_value_pts": 5.0,
+   "non_qb_overall": 5.8,
+   "qb_note": "Brock Purdy (ankle) and Mac Jones (ankle) both questionable; no Wk 13 starter confirmed as of Dec 3-4 (ESPN)",
+   "qb_status": "questionable",
+   "base_home": -0.18
+  },
+  {
+   "team": "Buffalo Bills",
+   "abbr": "BUF",
+   "record": "10-1",
+   "games": 11,
+   "point_diff": 108,
+   "overall": 7.9,
+   "offense": 6.2,
+   "defense": 1.7,
+   "starting_qb": "Josh Allen",
+   "backup_qb": "Kyle Allen",
+   "qb_value_pts": 6.5,
+   "non_qb_overall": 4.6,
+   "qb_note": "",
+   "qb_status": "starting",
+   "base_home": -0.18
+  },
+  {
+   "team": "Kansas City Chiefs",
+   "abbr": "KC",
+   "record": "9-3",
+   "games": 12,
+   "point_diff": 112,
+   "overall": 6.9,
+   "offense": 2.4,
+   "defense": 4.4,
+   "starting_qb": "Patrick Mahomes",
+   "backup_qb": "Justin Fields",
+   "qb_value_pts": 5.5,
+   "non_qb_overall": 3.5,
+   "qb_note": "",
+   "qb_status": "starting",
+   "base_home": -0.18
+  },
+  {
+   "team": "Jacksonville Jaguars",
+   "abbr": "JAX",
+   "record": "8-3",
+   "games": 11,
+   "point_diff": 137,
+   "overall": 6.5,
+   "offense": 4.0,
+   "defense": 2.5,
+   "starting_qb": "Trevor Lawrence",
+   "backup_qb": "Quinn Ewers",
+   "qb_value_pts": 6.0,
+   "non_qb_overall": 4.2,
+   "qb_note": "",
+   "qb_status": "starting",
+   "base_home": -0.18
+  },
+  {
+   "team": "Chicago Bears",
+   "abbr": "CHI",
+   "record": "9-2",
+   "games": 11,
+   "point_diff": 69,
+   "overall": 5.9,
+   "offense": 4.6,
+   "defense": 1.3,
+   "starting_qb": "Caleb Williams",
+   "backup_qb": "Tyson Bagent",
+   "qb_value_pts": 4.5,
+   "non_qb_overall": 5.0,
+   "qb_note": "",
+   "qb_status": "starting",
+   "base_home": -0.18
+  },
+  {
+   "team": "Cincinnati Bengals",
+   "abbr": "CIN",
+   "record": "8-3",
+   "games": 11,
+   "point_diff": 93,
+   "overall": 5.9,
+   "offense": 4.9,
+   "defense": 0.9,
+   "starting_qb": "Joe Burrow",
+   "backup_qb": "Joe Flacco",
+   "qb_value_pts": 5.5,
+   "non_qb_overall": 2.5,
+   "qb_note": "Joe Burrow (ankle) expected to play (ESPN, Dec 4)",
+   "qb_status": "expected to play",
+   "base_home": -0.18
+  },
+  {
+   "team": "Los Angeles Rams",
+   "abbr": "LAR",
+   "record": "7-5",
+   "games": 12,
+   "point_diff": 67,
+   "overall": 5.9,
+   "offense": 1.6,
+   "defense": 4.2,
+   "starting_qb": "Matthew Stafford",
+   "backup_qb": "Stetson Bennett IV",
+   "qb_value_pts": 4.5,
+   "non_qb_overall": 4.5,
+   "qb_note": "Matthew Stafford (shoulder) questionable, imaging Fri (ESPN, Dec 4)",
+   "qb_status": "questionable",
+   "base_home": -0.18
+  },
+  {
+   "team": "Detroit Lions",
+   "abbr": "DET",
+   "record": "8-3",
+   "games": 11,
+   "point_diff": 64,
+   "overall": 5.2,
+   "offense": 5.6,
+   "defense": -0.4,
+   "starting_qb": "Jared Goff",
+   "backup_qb": "Joshua Dobbs",
+   "qb_value_pts": 5.5,
+   "non_qb_overall": 2.8,
+   "qb_note": "",
+   "qb_status": "starting",
+   "base_home": -0.18
+  },
+  {
+   "team": "Minnesota Vikings",
+   "abbr": "MIN",
+   "record": "8-3",
+   "games": 11,
+   "point_diff": 39,
+   "overall": 4.9,
+   "offense": -0.7,
+   "defense": 5.6,
+   "starting_qb": "Kirk Cousins",
+   "backup_qb": "Kyler Murray",
+   "qb_value_pts": 0.5,
+   "non_qb_overall": 4.5,
+   "qb_note": "",
+   "qb_status": "starting",
+   "base_home": -0.18
+  },
+  {
+   "team": "Seattle Seahawks",
+   "abbr": "SEA",
+   "record": "6-5",
+   "games": 11,
+   "point_diff": 45,
+   "overall": 4.6,
+   "offense": 0.3,
+   "defense": 4.3,
+   "starting_qb": "Sam Darnold",
+   "backup_qb": "Jalen Milroe",
+   "qb_value_pts": 3.5,
+   "non_qb_overall": 4.8,
+   "qb_note": "Sam Darnold starts; Drew Lock on IR (elbow), unlikely to return in 2026 (ESPN, Dec 3)",
+   "qb_status": "starting",
+   "base_home": -0.18
+  },
+  {
+   "team": "Houston Texans",
+   "abbr": "HOU",
+   "record": "5-6",
+   "games": 11,
+   "point_diff": 40,
+   "overall": 2.7,
+   "offense": 1.9,
+   "defense": 0.7,
+   "starting_qb": "C.J. Stroud",
+   "backup_qb": "Davis Mills",
+   "qb_value_pts": 3.5,
+   "non_qb_overall": 1.3,
+   "qb_note": "",
+   "qb_status": "starting",
+   "base_home": -0.18
+  },
+  {
+   "team": "Denver Broncos",
+   "abbr": "DEN",
+   "record": "8-3",
+   "games": 11,
+   "point_diff": 4,
+   "overall": 2.2,
+   "offense": 0.3,
+   "defense": 1.9,
+   "starting_qb": "Bo Nix",
+   "backup_qb": "Jarrett Stidham",
+   "qb_value_pts": 2.0,
+   "non_qb_overall": 2.9,
+   "qb_note": "",
+   "qb_status": "starting",
+   "base_home": -0.18
+  },
+  {
+   "team": "Tampa Bay Buccaneers",
+   "abbr": "TB",
+   "record": "3-8",
+   "games": 11,
+   "point_diff": -4,
+   "overall": 1.4,
+   "offense": 0.1,
+   "defense": 1.3,
+   "starting_qb": "Baker Mayfield",
+   "backup_qb": "Jalon Daniels",
+   "qb_value_pts": 3.5,
+   "non_qb_overall": 1.6,
+   "qb_note": "",
+   "qb_status": "starting",
+   "base_home": -0.18
+  },
+  {
+   "team": "Dallas Cowboys",
+   "abbr": "DAL",
+   "record": "5-7",
+   "games": 12,
+   "point_diff": 24,
+   "overall": 1.2,
+   "offense": 6.1,
+   "defense": -4.9,
+   "starting_qb": "Dak Prescott",
+   "backup_qb": "Sam Howell",
+   "qb_value_pts": 4.5,
+   "non_qb_overall": -0.7,
+   "qb_note": "",
+   "qb_status": "starting",
+   "base_home": -0.18
+  },
+  {
+   "team": "Green Bay Packers",
+   "abbr": "GB",
+   "record": "6-5",
+   "games": 11,
+   "point_diff": -8,
+   "overall": 1.2,
+   "offense": 0.4,
+   "defense": 0.8,
+   "starting_qb": "Jordan Love",
+   "backup_qb": "Tyrod Taylor",
+   "qb_value_pts": 3.5,
+   "non_qb_overall": -0.2,
+   "qb_note": "",
+   "qb_status": "starting",
+   "base_home": -0.18
+  },
+  {
+   "team": "New York Giants",
+   "abbr": "NYG",
+   "record": "7-3-1",
+   "games": 11,
+   "point_diff": 16,
+   "overall": 0.8,
+   "offense": 0.7,
+   "defense": 0.2,
+   "starting_qb": "J.J. McCarthy",
+   "backup_qb": "Jameis Winston",
+   "qb_value_pts": 2.0,
+   "non_qb_overall": 0.5,
+   "qb_note": "J.J. McCarthy starts; Jameis Winston (hamstring) questionable; Jaxson Dart on IR (ESPN, Dec 3-4)",
+   "qb_status": "starting",
+   "base_home": -0.18
+  },
+  {
+   "team": "Washington Commanders",
+   "abbr": "WSH",
+   "record": "5-5-1",
+   "games": 11,
+   "point_diff": -15,
+   "overall": -0.4,
+   "offense": 0.3,
+   "defense": -0.7,
+   "starting_qb": "Jayden Daniels",
+   "backup_qb": "Marcus Mariota",
+   "qb_value_pts": 4.0,
+   "non_qb_overall": -1.8,
+   "qb_note": "",
+   "qb_status": "starting",
+   "base_home": -0.18
+  },
+  {
+   "team": "Pittsburgh Steelers",
+   "abbr": "PIT",
+   "record": "7-4",
+   "games": 11,
+   "point_diff": 35,
+   "overall": -0.7,
+   "offense": -2.7,
+   "defense": 2.0,
+   "starting_qb": "Mason Rudolph",
+   "backup_qb": "Will Howard",
+   "qb_value_pts": 1.0,
+   "non_qb_overall": 1.9,
+   "qb_note": "Aaron Rodgers released Nov 25; Mason Rudolph starts (NBC Insider, Nov 25)",
+   "qb_status": "starting",
+   "base_home": -0.18
+  },
+  {
+   "team": "Carolina Panthers",
+   "abbr": "CAR",
+   "record": "6-5",
+   "games": 11,
+   "point_diff": 3,
+   "overall": -0.8,
+   "offense": 2.3,
+   "defense": -3.1,
+   "starting_qb": "Bryce Young",
+   "backup_qb": "Kenny Pickett",
+   "qb_value_pts": 3.0,
+   "non_qb_overall": -1.2,
+   "qb_note": "",
+   "qb_status": "starting",
+   "base_home": -0.18
+  },
+  {
+   "team": "Atlanta Falcons",
+   "abbr": "ATL",
+   "record": "3-8",
+   "games": 11,
+   "point_diff": -71,
+   "overall": -2.0,
+   "offense": -0.8,
+   "defense": -1.2,
+   "starting_qb": "Michael Penix Jr.",
+   "backup_qb": "Andy Dalton",
+   "qb_value_pts": 2.5,
+   "non_qb_overall": -2.4,
+   "qb_note": "Michael Penix Jr. (back) questionable; Andy Dalton starts if he cannot go (ESPN, Dec 4)",
+   "qb_status": "questionable",
+   "base_home": -0.18
+  },
+  {
+   "team": "Baltimore Ravens",
+   "abbr": "BAL",
+   "record": "4-8",
+   "games": 12,
+   "point_diff": -55,
+   "overall": -3.2,
+   "offense": -1.7,
+   "defense": -1.5,
+   "starting_qb": "Jacoby Brissett",
+   "backup_qb": "Joe Fagnano",
+   "qb_value_pts": 2.5,
+   "non_qb_overall": -1.5,
+   "qb_note": "QB1 Lamar Jackson on IR after right thumb surgery; return to be evaluated over ~3 weeks (ESPN, Nov 30)",
+   "qb_status": "starting",
+   "base_home": -0.18
+  },
+  {
+   "team": "New England Patriots",
+   "abbr": "NE",
+   "record": "6-5",
+   "games": 11,
+   "point_diff": 4,
+   "overall": -3.4,
+   "offense": -3.9,
+   "defense": 0.5,
+   "starting_qb": "Tommy DeVito",
+   "backup_qb": "Behren Morton",
+   "qb_value_pts": 0.0,
+   "non_qb_overall": 0.2,
+   "qb_note": "Drake Maye out (fractured right fibula), est. return Dec 27; Tommy DeVito starts (ESPN, Dec 4)",
+   "qb_status": "starting",
+   "base_home": -0.18
+  },
+  {
+   "team": "New Orleans Saints",
+   "abbr": "NO",
+   "record": "3-8",
+   "games": 11,
+   "point_diff": -52,
+   "overall": -3.9,
+   "offense": -3.1,
+   "defense": -0.8,
+   "starting_qb": "Spencer Rattler",
+   "backup_qb": "Zach Wilson",
+   "qb_value_pts": 1.0,
+   "non_qb_overall": -1.8,
+   "qb_note": "Tyler Shough (shoulder) out, uncertain for rest of season; Spencer Rattler starts (ESPN, Dec 2)",
+   "qb_status": "starting",
+   "base_home": -0.18
+  },
+  {
+   "team": "Cleveland Browns",
+   "abbr": "CLE",
+   "record": "6-5",
+   "games": 11,
+   "point_diff": -35,
+   "overall": -4.2,
+   "offense": -4.4,
+   "defense": 0.2,
+   "starting_qb": "Shedeur Sanders",
+   "backup_qb": "Dillon Gabriel",
+   "qb_value_pts": 1.5,
+   "non_qb_overall": -2.6,
+   "qb_note": "Deshaun Watson on IR (season-ending knee); Shedeur Sanders starts (ESPN, Nov 30)",
+   "qb_status": "starting",
+   "base_home": -0.18
+  },
+  {
+   "team": "Indianapolis Colts",
+   "abbr": "IND",
+   "record": "3-9",
+   "games": 12,
+   "point_diff": -90,
+   "overall": -4.5,
+   "offense": -1.8,
+   "defense": -2.7,
+   "starting_qb": "Anthony Richardson Sr.",
+   "backup_qb": "Riley Leonard",
+   "qb_value_pts": 1.0,
+   "non_qb_overall": -2.3,
+   "qb_note": "Colts released Daniel Jones Nov 20; Anthony Richardson Sr. starts (colts.com, Nov 20)",
+   "qb_status": "starting",
+   "base_home": -0.18
+  },
+  {
+   "team": "Las Vegas Raiders",
+   "abbr": "LV",
+   "record": "5-7",
+   "games": 12,
+   "point_diff": -49,
+   "overall": -5.2,
+   "offense": -0.7,
+   "defense": -4.5,
+   "starting_qb": "Fernando Mendoza",
+   "backup_qb": "Aidan O'Connell",
+   "qb_value_pts": 1.0,
+   "non_qb_overall": -3.6,
+   "qb_note": "Fernando Mendoza starting since Wk 10",
+   "qb_status": "starting",
+   "base_home": -0.18
+  },
+  {
+   "team": "New York Jets",
+   "abbr": "NYJ",
+   "record": "4-8",
+   "games": 12,
+   "point_diff": -46,
+   "overall": -5.2,
+   "offense": -2.9,
+   "defense": -2.3,
+   "starting_qb": "Geno Smith",
+   "backup_qb": "Cade Klubnik",
+   "qb_value_pts": 3.5,
+   "non_qb_overall": -5.1,
+   "qb_note": "",
+   "qb_status": "starting",
+   "base_home": -0.18
+  },
+  {
+   "team": "Los Angeles Chargers",
+   "abbr": "LAC",
+   "record": "1-10",
+   "games": 11,
+   "point_diff": -123,
+   "overall": -5.3,
+   "offense": -2.8,
+   "defense": -2.5,
+   "starting_qb": "Justin Herbert",
+   "backup_qb": "DJ Uiagalelei",
+   "qb_value_pts": 4.5,
+   "non_qb_overall": -6.2,
+   "qb_note": "Justin Herbert (concussion) questionable, full practice Fri; DJ Uiagalelei starts if he cannot clear (ESPN, Dec 4)",
+   "qb_status": "questionable",
+   "base_home": -0.18
+  },
+  {
+   "team": "Philadelphia Eagles",
+   "abbr": "PHI",
+   "record": "4-7",
+   "games": 11,
+   "point_diff": -69,
+   "overall": -5.5,
+   "offense": -5.6,
+   "defense": 0.1,
+   "starting_qb": "Joe Milton III",
+   "backup_qb": "Tanner McKee",
+   "qb_value_pts": -1.0,
+   "non_qb_overall": -1.9,
+   "qb_note": "Jalen Hurts on IR (blood clots), out for season; Joe Milton III starts (ESPN, Oct 19; NBC, Nov 25)",
+   "qb_status": "starting",
+   "base_home": -0.18
+  },
+  {
+   "team": "Tennessee Titans",
+   "abbr": "TEN",
+   "record": "1-10",
+   "games": 11,
+   "point_diff": -110,
+   "overall": -7.5,
+   "offense": -3.1,
+   "defense": -4.4,
+   "starting_qb": "Cam Ward",
+   "backup_qb": "Mitchell Trubisky",
+   "qb_value_pts": 1.0,
+   "non_qb_overall": -6.4,
+   "qb_note": "",
+   "qb_status": "starting",
+   "base_home": -0.18
+  },
+  {
+   "team": "Arizona Cardinals",
+   "abbr": "ARI",
+   "record": "3-9",
+   "games": 12,
+   "point_diff": -142,
+   "overall": -10.1,
+   "offense": -5.9,
+   "defense": -4.2,
+   "starting_qb": "Kedon Slovis",
+   "backup_qb": "Josh Johnson",
+   "qb_value_pts": 0.0,
+   "non_qb_overall": -6.5,
+   "qb_note": "QB1 Carson Beck (back) out Sun vs PHI; Kedon Slovis starts; Beck expected back after Wk 14 bye (ESPN/Cardinals, Dec 4)",
+   "qb_status": "starting",
+   "base_home": -0.18
+  },
+  {
+   "team": "Miami Dolphins",
+   "abbr": "MIA",
+   "record": "1-10",
+   "games": 11,
+   "point_diff": -104,
+   "overall": -10.1,
+   "offense": -8.6,
+   "defense": -1.5,
+   "starting_qb": "Kyle McCord",
+   "backup_qb": "Brady Cook",
+   "qb_value_pts": 0.0,
+   "non_qb_overall": -6.5,
+   "qb_note": "Malik Willis on IR (groin/core); Kyle McCord starts (ESPN, Dec 4)",
+   "qb_status": "starting",
+   "base_home": -0.18
+  }
+ ],
+ "players": [
+  {
+   "player": "Lamar Jackson",
+   "team": "BAL",
+   "position": "QB",
+   "value_pts": 5.0,
+   "status": "Injured Reserve (thumb surgery)",
+   "note": "vs Brissett; return to be evaluated over ~3 weeks (ESPN Nov 30). Value is Caitlyn's estimate."
+  },
+  {
+   "player": "Drake Maye",
+   "team": "NE",
+   "position": "QB",
+   "value_pts": 6.5,
+   "status": "Out (fractured right fibula)",
+   "note": "vs DeVito; est. return Dec 27 (ESPN Dec 4). Value is Caitlyn's estimate."
+  },
+  {
+   "player": "Jalen Hurts",
+   "team": "PHI",
+   "position": "QB",
+   "value_pts": 5.5,
+   "status": "Injured Reserve (season)",
+   "note": "Blood clots; out for season (ESPN Oct 19). Value is Caitlyn's estimate."
+  },
+  {
+   "player": "Carson Beck",
+   "team": "ARI",
+   "position": "QB",
+   "value_pts": 2.0,
+   "status": "Out Sun; expected back after Wk 14 bye",
+   "note": "vs Slovis (Cardinals site via ESPN Dec 4). Value is Caitlyn's estimate."
+  },
+  {
+   "player": "Tyler Shough",
+   "team": "NO",
+   "position": "QB",
+   "value_pts": 1.0,
+   "status": "Out, uncertain this season",
+   "note": "vs Rattler (ESPN Dec 2). Value is Caitlyn's estimate."
+  },
+  {
+   "player": "Deshaun Watson",
+   "team": "CLE",
+   "position": "QB",
+   "value_pts": 0.0,
+   "status": "Injured Reserve (season)",
+   "note": "Season-ending knee injury; Sanders already the starter (ESPN Dec 1). Value is Caitlyn's estimate."
+  },
+  {
+   "player": "Justin Herbert",
+   "team": "LAC",
+   "position": "QB",
+   "value_pts": 4.5,
+   "status": "Questionable (concussion)",
+   "note": "Full participant Fri; vs Uiagalelei (ESPN Dec 4). Value is Caitlyn's estimate."
+  },
+  {
+   "player": "Matthew Stafford",
+   "team": "LAR",
+   "position": "QB",
+   "value_pts": 4.5,
+   "status": "Questionable (shoulder)",
+   "note": "Imaging Fri; vs Stetson Bennett IV (ESPN Dec 4). Value is Caitlyn's estimate."
+  },
+  {
+   "player": "Brock Purdy",
+   "team": "SF",
+   "position": "QB",
+   "value_pts": 5.0,
+   "status": "Questionable (ankle)",
+   "note": "vs Mac Jones, who is also questionable (ESPN Dec 3). Value is Caitlyn's estimate."
+  },
+  {
+   "player": "Michael Penix Jr.",
+   "team": "ATL",
+   "position": "QB",
+   "value_pts": 2.5,
+   "status": "Questionable (back)",
+   "note": "vs Dalton (ESPN Dec 4). Value is Caitlyn's estimate."
+  },
+  {
+   "player": "Myles Garrett",
+   "team": "LAR",
+   "position": "Edge",
+   "value_pts": 1.5,
+   "status": "Questionable (hamstring)",
+   "note": "Left Thursday night game vs KC (ESPN Dec 4). Value is Caitlyn's estimate."
+  },
+  {
+   "player": "Micah Parsons",
+   "team": "GB",
+   "position": "Edge",
+   "value_pts": 1.5,
+   "status": "Questionable",
+   "note": "ESPN Dec 2. Value is Caitlyn's estimate."
+  },
+  {
+   "player": "Danielle Hunter",
+   "team": "HOU",
+   "position": "Edge",
+   "value_pts": 1.0,
+   "status": "Doubtful (hamstring)",
+   "note": "Missed last three games (ESPN Dec 2). Value is Caitlyn's estimate."
+  },
+  {
+   "player": "Nick Bosa",
+   "team": "SF",
+   "position": "Edge",
+   "value_pts": 1.5,
+   "status": "Active",
+   "note": "Returned Wk 9 from knee injury (ESPN Dec 1). Value is Caitlyn's estimate."
+  },
+  {
+   "player": "T.J. Watt",
+   "team": "PIT",
+   "position": "Edge",
+   "value_pts": 1.5,
+   "status": "Active",
+   "note": "No designation (ESPN Nov 29). Value is Caitlyn's estimate."
+  },
+  {
+   "player": "Maxx Crosby",
+   "team": "LV",
+   "position": "Edge",
+   "value_pts": 1.5,
+   "status": "Active",
+   "note": "No designation on ESPN depth chart (Dec 4). Value is Caitlyn's estimate."
+  },
+  {
+   "player": "Aidan Hutchinson",
+   "team": "DET",
+   "position": "Edge",
+   "value_pts": 1.5,
+   "status": "Injured Reserve (season, torn ACL)",
+   "note": "Season-ending; already reflected in season results (ESPN Nov 18). Value is Caitlyn's estimate."
+  },
+  {
+   "player": "Brian Burns",
+   "team": "NYG",
+   "position": "Edge",
+   "value_pts": 1.0,
+   "status": "Injured Reserve (season, torn ACL)",
+   "note": "Season-ending since Wk 3 (ESPN Sep 29). Value is Caitlyn's estimate."
+  },
+  {
+   "player": "Rashawn Slater",
+   "team": "LAC",
+   "position": "LT",
+   "value_pts": 1.0,
+   "status": "Injured Reserve (since Wk 4)",
+   "note": "High-ankle sprain surgery; Joe Alt playing LT, small chance of return (ESPN Dec 1). Value is Caitlyn's estimate."
+  },
+  {
+   "player": "Christian Darrisaw",
+   "team": "MIN",
+   "position": "LT",
+   "value_pts": 1.0,
+   "status": "Questionable",
+   "note": "ESPN Dec 1. Value is Caitlyn's estimate."
+  },
+  {
+   "player": "Trent Williams",
+   "team": "SF",
+   "position": "LT",
+   "value_pts": 1.0,
+   "status": "Active",
+   "note": "No designation (ESPN depth chart Dec 4). Value is Caitlyn's estimate."
+  },
+  {
+   "player": "Penei Sewell",
+   "team": "DET",
+   "position": "LT",
+   "value_pts": 1.0,
+   "status": "Active",
+   "note": "Listed at LT on ESPN depth chart, no designation (Dec 4). Value is Caitlyn's estimate."
+  },
+  {
+   "player": "Pat Surtain II",
+   "team": "DEN",
+   "position": "CB1",
+   "value_pts": 1.0,
+   "status": "Active",
+   "note": "No designation (ESPN depth chart Dec 4). Value is Caitlyn's estimate."
+  },
+  {
+   "player": "Sauce Gardner",
+   "team": "IND",
+   "position": "CB1",
+   "value_pts": 0.8,
+   "status": "Active",
+   "note": "Full participant (ESPN Nov 26). Value is Caitlyn's estimate."
+  },
+  {
+   "player": "Jaycee Horn",
+   "team": "CAR",
+   "position": "CB1",
+   "value_pts": 0.8,
+   "status": "Injured Reserve (quad, since late Sept)",
+   "note": "Could return to practice soon (ESPN Dec 1). Value is Caitlyn's estimate."
+  },
+  {
+   "player": "Quinyon Mitchell",
+   "team": "PHI",
+   "position": "CB1",
+   "value_pts": 0.8,
+   "status": "Active",
+   "note": "No designation (ESPN depth chart Dec 4). Value is Caitlyn's estimate."
+  },
+  {
+   "player": "Puka Nacua",
+   "team": "LAR",
+   "position": "WR1",
+   "value_pts": 1.2,
+   "status": "Injured Reserve (season, MCL)",
+   "note": "4-5 month timeline; already reflected in results since mid-Nov (ESPN Nov 22). Value is Caitlyn's estimate."
+  },
+  {
+   "player": "Ja'Marr Chase",
+   "team": "CIN",
+   "position": "WR1",
+   "value_pts": 1.2,
+   "status": "Active",
+   "note": "No designation (ESPN depth chart Dec 4). Value is Caitlyn's estimate."
+  },
+  {
+   "player": "Justin Jefferson",
+   "team": "MIN",
+   "position": "WR1",
+   "value_pts": 1.2,
+   "status": "Active",
+   "note": "No designation (ESPN depth chart Dec 4). Value is Caitlyn's estimate."
+  },
+  {
+   "player": "CeeDee Lamb",
+   "team": "DAL",
+   "position": "WR1",
+   "value_pts": 1.0,
+   "status": "Active",
+   "note": "No designation (ESPN depth chart Dec 4). Value is Caitlyn's estimate."
+  },
+  {
+   "player": "Jaxon Smith-Njigba",
+   "team": "SEA",
+   "position": "WR1",
+   "value_pts": 1.0,
+   "status": "Active",
+   "note": "No designation (ESPN depth chart Dec 4). Value is Caitlyn's estimate."
+  },
+  {
+   "player": "Malik Nabers",
+   "team": "NYG",
+   "position": "WR1",
+   "value_pts": 0.8,
+   "status": "Questionable (heel)",
+   "note": "Did not practice Wed or Thu (ESPN Dec 4). Value is Caitlyn's estimate."
+  },
+  {
+   "player": "A.J. Brown",
+   "team": "NE",
+   "position": "WR1",
+   "value_pts": 0.8,
+   "status": "Injured Reserve (hamstring)",
+   "note": "Return not committed (ESPN Dec 3). Value is Caitlyn's estimate."
+  },
+  {
+   "player": "Terry McLaurin",
+   "team": "WSH",
+   "position": "WR1",
+   "value_pts": 0.8,
+   "status": "Injured Reserve (season, knee surgery)",
+   "note": "Out for 2026 (ESPN Oct 30). Value is Caitlyn's estimate."
+  },
+  {
+   "player": "Davante Adams",
+   "team": "LAR",
+   "position": "WR",
+   "value_pts": 0.6,
+   "status": "Injured Reserve (hamstring)",
+   "note": "Earliest return Wk 14 vs SF (ESPN Nov 28). Value is Caitlyn's estimate."
+  },
+  {
+   "player": "Tee Higgins",
+   "team": "CIN",
+   "position": "WR",
+   "value_pts": 0.6,
+   "status": "Questionable (hamstring)",
+   "note": "Coach feels good about him playing (ESPN Dec 4). Value is Caitlyn's estimate."
+  },
+  {
+   "player": "DK Metcalf",
+   "team": "PIT",
+   "position": "WR1",
+   "value_pts": 0.6,
+   "status": "Questionable (groin)",
+   "note": "Practiced Fri (ESPN Dec 4). Value is Caitlyn's estimate."
+  },
+  {
+   "player": "Mike Evans",
+   "team": "SF",
+   "position": "WR1",
+   "value_pts": 0.5,
+   "status": "Questionable (Achilles)",
+   "note": "Played last two games (ESPN Dec 3). Value is Caitlyn's estimate."
+  }
+ ],
+ "sources": [
+  {
+   "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?seasontype=2 (weeks 1-13 results, home/away, neutral sites)",
+   "seen_at": "2026-12-04 11:40 PT"
+  },
+  {
+   "url": "https://site.web.api.espn.com/apis/site/v2/sports/football/nfl/summary (box scores, passers per game)",
+   "seen_at": "2026-12-04 11:40 PT"
+  },
+  {
+   "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/injuries (feed timestamp 2026-12-04T19:36Z = 11:36 AM PT)",
+   "seen_at": "2026-12-04 11:40 PT"
+  },
+  {
+   "url": "https://site.web.api.espn.com/apis/site/v2/sports/football/nfl/teams/{id}/depthcharts",
+   "seen_at": "2026-12-04 11:40 PT"
+  },
+  {
+   "url": "https://www.rotowire.com/betting/nfl/win-totals.php (DraftKings closing win totals, pre-Week 1; preseason prior)",
+   "seen_at": "2026-12-04 11:40 PT"
+  },
+  {
+   "url": "https://rbsdm.com/stats.com (EPA/play weeks 1-13; cross-check only)",
+   "seen_at": "2026-12-04 11:40 PT"
+  },
+  {
+   "url": "https://sumersports.com/teams/offensive/ and /defensive/ (EPA/play, updated 12-04-2026 03:12 AM ET; cross-check only)",
+   "seen_at": "2026-12-04 11:40 PT"
+  },
+  {
+   "url": "https://pigskinnightly.com/epa (EPA/play weeks 1-13; cross-check only)",
+   "seen_at": "2026-12-04 11:40 PT"
+  },
+  {
+   "url": "https://www.nbc.com/nbc-insider/nfl-starting-quarterbacks-full-list (QB list updated Nov 25)",
+   "seen_at": "2026-12-04 11:40 PT"
+  },
+  {
+   "url": "https://deepmetricanalytics.com/nfl/starting-quarterbacks (QB1-QB4 and injury designations, read Dec 4 8:40 AM UTC)",
+   "seen_at": "2026-12-04 11:40 PT"
+  },
+  {
+   "url": "https://www.colts.com/news/colts-to-start-anthony-richardson-sr-at-quarterback-release-daniel-jones (Nov 20)",
+   "seen_at": "2026-12-04 11:40 PT"
+  },
+  {
+   "url": "https://www.espn.com/nfl/schedule/_/week/14/year/2026/seasontype/2 and profootballrankings.com/2026/lines/14 (market lines, comparison only)",
+   "seen_at": "2026-12-04 11:40 PT"
+  },
+  {
+   "url": "https://site.web.api.espn.com/apis/site/v2/sports/football/nfl/summary (venue surface, closing DraftKings lines via pickcenter)",
+   "seen_at": "2026-12-04 12:58 PT"
+  },
+  {
+   "url": "https://archive-api.open-meteo.com/v1/archive and https://api.open-meteo.com/v1/forecast (game weather); https://geocoding-api.open-meteo.com (venue coordinates, time zones)",
+   "seen_at": "2026-12-04 1:00 PT"
+  },
+  {
+   "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?seasontype=2&week=13 (Week 13 DraftKings lines)",
+   "seen_at": "2026-12-04 1:03 PT"
+  },
+  {
+   "url": "Ian's verbatim transcription of book pages p12-p15 (2022-23 values)",
+   "seen_at": "2026-12-04 1:06 PM PT"
+  },
+  {
+   "url": "https://www.espn.com/nfl/game/_/gameId/401772988 (Super Bowl LX: Seahawks 29-13 Patriots, Feb 8, 2026)",
+   "seen_at": "2026-12-04 1:15 PM PT"
+  }
+ ],
+ "base_home": -0.18,
+ "situational_cap": 1.5,
+ "week13_board": [
+  {
+   "id": "401873096",
+   "game": "KC at LAR",
+   "kickoff_pt": "Thu Dec 03 05:15 PM PT",
+   "status": "final",
+   "score": "KC 17, LAR 10",
+   "raw_home_line": -1.2,
+   "situational_home_pts": 1.8,
+   "situational_capped": 1.5,
+   "implied_home_margin": 0.3,
+   "market_line": "LAR +1.5",
+   "market_total": 43.5,
+   "market_seen": "DraftKings closing (ESPN game page)",
+   "implied_total": 41.5,
+   "items": [
+    {
+     "id": "turf_opposite",
+     "team": "LAR",
+     "to": "home",
+     "pts": 0.2,
+     "note": ""
+    },
+    {
+     "id": "diff_conference",
+     "team": "LAR",
+     "to": "home",
+     "pts": 0.2,
+     "note": ""
+    },
+    {
+     "id": "home_tnf",
+     "team": "LAR",
+     "to": "home",
+     "pts": 0.4,
+     "note": ""
+    },
+    {
+     "id": "night_central",
+     "team": "KC",
+     "to": "home",
+     "pts": 0.6,
+     "note": "08:15 PM ET kickoff, venue west of home zone"
+    },
+    {
+     "id": "third_away_in_four",
+     "team": "KC",
+     "to": "home",
+     "pts": 0.4,
+     "note": ""
+    }
+   ],
+   "weather": null,
+   "indoor": true
+  },
+  {
+   "id": "401873098",
+   "game": "DET at ATL",
+   "kickoff_pt": "Sun Dec 06 10:00 AM PT",
+   "status": "scheduled",
+   "score": null,
+   "raw_home_line": -7.4,
+   "situational_home_pts": 0.0,
+   "situational_capped": 0.0,
+   "implied_home_margin": -7.4,
+   "market_line": "DET -6.5",
+   "market_total": 53.5,
+   "market_seen": "DraftKings via ESPN, seen Fri Dec 4 1:03 PM PT",
+   "implied_total": 52.5,
+   "items": [
+    {
+     "id": "turf_same",
+     "team": "DET",
+     "to": "away",
+     "pts": 0.2,
+     "note": ""
+    },
+    {
+     "id": "losing_streak",
+     "team": "ATL",
+     "to": "home",
+     "pts": 0.2,
+     "note": "4-game losing streak; direction is a guess"
+    }
+   ],
+   "weather": null,
+   "indoor": true
+  },
+  {
+   "id": "401873100",
+   "game": "JAX at CHI",
+   "kickoff_pt": "Sun Dec 06 10:00 AM PT",
+   "status": "scheduled",
+   "score": null,
+   "raw_home_line": -0.8,
+   "situational_home_pts": 0.15,
+   "situational_capped": 0.15,
+   "implied_home_margin": -0.6,
+   "market_line": "CHI -3",
+   "market_total": 44.5,
+   "market_seen": "DraftKings via ESPN, seen Fri Dec 4 1:03 PM PT",
+   "implied_total": 50.9,
+   "items": [
+    {
+     "id": "turf_same",
+     "team": "JAX",
+     "to": "away",
+     "pts": 0.2,
+     "note": ""
+    },
+    {
+     "id": "diff_conference",
+     "team": "CHI",
+     "to": "home",
+     "pts": 0.2,
+     "note": ""
+    },
+    {
+     "id": "third_away_in_four",
+     "team": "JAX",
+     "to": "home",
+     "pts": 0.4,
+     "note": ""
+    },
+    {
+     "id": "rain",
+     "team": "JAX",
+     "to": "away",
+     "pts": 0.25,
+     "note": "0.9 mm/h"
+    }
+   ],
+   "weather": {
+    "temp_f": 49.3,
+    "precip_mm_h": 0.86,
+    "wind_mph": 8.2,
+    "gust_mph": 13.9,
+    "snow_cm": 0.0,
+    "kind": "forecast"
+   },
+   "indoor": false
+  },
+  {
+   "id": "401873097",
+   "game": "CIN at CLE",
+   "kickoff_pt": "Sun Dec 06 10:00 AM PT",
+   "status": "scheduled",
+   "score": null,
+   "raw_home_line": -10.3,
+   "situational_home_pts": -0.25,
+   "situational_capped": -0.25,
+   "implied_home_margin": -10.5,
+   "market_line": "CIN -7",
+   "market_total": 41.5,
+   "market_seen": "DraftKings via ESPN, seen Fri Dec 4 1:03 PM PT",
+   "implied_total": 45.5,
+   "items": [
+    {
+     "id": "turf_opposite",
+     "team": "CLE",
+     "to": "home",
+     "pts": 0.2,
+     "note": ""
+    },
+    {
+     "id": "same_division",
+     "team": "CIN",
+     "to": "away",
+     "pts": 0.2,
+     "note": ""
+    },
+    {
+     "id": "rain",
+     "team": "CIN",
+     "to": "away",
+     "pts": 0.25,
+     "note": "1.3 mm/h"
+    }
+   ],
+   "weather": {
+    "temp_f": 56.1,
+    "precip_mm_h": 1.29,
+    "wind_mph": 11.7,
+    "gust_mph": 26.1,
+    "snow_cm": 0.0,
+    "kind": "forecast"
+   },
+   "indoor": false
+  },
+  {
+   "id": "401873102",
+   "game": "WSH at TEN",
+   "kickoff_pt": "Sun Dec 06 10:00 AM PT",
+   "status": "scheduled",
+   "score": null,
+   "raw_home_line": -7.3,
+   "situational_home_pts": 0.75,
+   "situational_capped": 0.75,
+   "implied_home_margin": -6.5,
+   "market_line": "WSH -3.5",
+   "market_total": 43.5,
+   "market_seen": "DraftKings via ESPN, seen Fri Dec 4 1:03 PM PT",
+   "implied_total": 48.4,
+   "items": [
+    {
+     "id": "turf_opposite",
+     "team": "TEN",
+     "to": "home",
+     "pts": 0.2,
+     "note": ""
+    },
+    {
+     "id": "diff_conference",
+     "team": "TEN",
+     "to": "home",
+     "pts": 0.2,
+     "note": ""
+    },
+    {
+     "id": "losing_streak",
+     "team": "TEN",
+     "to": "home",
+     "pts": 0.2,
+     "note": "5-game losing streak; direction is a guess"
+    },
+    {
+     "id": "third_away_in_four",
+     "team": "WSH",
+     "to": "home",
+     "pts": 0.4,
+     "note": ""
+    },
+    {
+     "id": "rain",
+     "team": "WSH",
+     "to": "away",
+     "pts": 0.25,
+     "note": "1.8 mm/h"
+    }
+   ],
+   "weather": {
+    "temp_f": 70.9,
+    "precip_mm_h": 1.79,
+    "wind_mph": 15.1,
+    "gust_mph": 37.4,
+    "snow_cm": 0.0,
+    "kind": "forecast"
+   },
+   "indoor": false
+  },
+  {
+   "id": "401873099",
+   "game": "GB at NO",
+   "kickoff_pt": "Sun Dec 06 10:00 AM PT",
+   "status": "scheduled",
+   "score": null,
+   "raw_home_line": -5.3,
+   "situational_home_pts": 0.6,
+   "situational_capped": 0.6,
+   "implied_home_margin": -4.7,
+   "market_line": "GB -5.5",
+   "market_total": 43.5,
+   "market_seen": "DraftKings via ESPN, seen Fri Dec 4 1:03 PM PT",
+   "implied_total": 43.4,
+   "items": [
+    {
+     "id": "turf_opposite",
+     "team": "NO",
+     "to": "home",
+     "pts": 0.2,
+     "note": ""
+    },
+    {
+     "id": "losing_streak",
+     "team": "NO",
+     "to": "home",
+     "pts": 0.2,
+     "note": "3-game losing streak; direction is a guess"
+    },
+    {
+     "id": "losing_streak",
+     "team": "GB",
+     "to": "away",
+     "pts": 0.2,
+     "note": "2-game losing streak; direction is a guess"
+    },
+    {
+     "id": "third_away_in_four",
+     "team": "GB",
+     "to": "home",
+     "pts": 0.4,
+     "note": ""
+    }
+   ],
+   "weather": null,
+   "indoor": true
+  },
+  {
+   "id": "401873095",
+   "game": "SF at NYG",
+   "kickoff_pt": "Sun Dec 06 10:00 AM PT",
+   "status": "scheduled",
+   "score": null,
+   "raw_home_line": -8.1,
+   "situational_home_pts": 1.2,
+   "situational_capped": 1.2,
+   "implied_home_margin": -6.9,
+   "market_line": "SF -7",
+   "market_total": 46.5,
+   "market_seen": "DraftKings via ESPN, seen Fri Dec 4 1:03 PM PT",
+   "implied_total": 51.7,
+   "items": [
+    {
+     "id": "turf_opposite",
+     "team": "NYG",
+     "to": "home",
+     "pts": 0.2,
+     "note": ""
+    },
+    {
+     "id": "travel_2000",
+     "team": "SF",
+     "to": "home",
+     "pts": 0.2,
+     "note": "2546 mi"
+    },
+    {
+     "id": "early_west",
+     "team": "SF",
+     "to": "home",
+     "pts": 0.4,
+     "note": "10:00 AM PT kickoff"
+    },
+    {
+     "id": "third_away_in_four",
+     "team": "SF",
+     "to": "home",
+     "pts": 0.4,
+     "note": ""
+    }
+   ],
+   "weather": {
+    "temp_f": 47.3,
+    "precip_mm_h": 0,
+    "wind_mph": 9.7,
+    "gust_mph": 14.6,
+    "snow_cm": 0.0,
+    "kind": "forecast"
+   },
+   "indoor": false
+  },
+  {
+   "id": "401873101",
+   "game": "LAC at TB",
+   "kickoff_pt": "Sun Dec 06 10:00 AM PT",
+   "status": "scheduled",
+   "score": null,
+   "raw_home_line": 6.5,
+   "situational_home_pts": 0.6,
+   "situational_capped": 0.6,
+   "implied_home_margin": 7.1,
+   "market_line": "TB -6",
+   "market_total": 41.5,
+   "market_seen": "DraftKings via ESPN, seen Fri Dec 4 1:03 PM PT",
+   "implied_total": 44.6,
+   "items": [
+    {
+     "id": "turf_opposite",
+     "team": "TB",
+     "to": "home",
+     "pts": 0.2,
+     "note": ""
+    },
+    {
+     "id": "diff_conference",
+     "team": "TB",
+     "to": "home",
+     "pts": 0.2,
+     "note": ""
+    },
+    {
+     "id": "losing_streak",
+     "team": "TB",
+     "to": "home",
+     "pts": 0.2,
+     "note": "3-game losing streak; direction is a guess"
+    },
+    {
+     "id": "bounce_19",
+     "team": "LAC",
+     "to": "away",
+     "pts": 0.4,
+     "note": "lost by 25"
+    },
+    {
+     "id": "losing_streak",
+     "team": "LAC",
+     "to": "away",
+     "pts": 0.2,
+     "note": "2-game losing streak; direction is a guess"
+    },
+    {
+     "id": "travel_2000",
+     "team": "LAC",
+     "to": "home",
+     "pts": 0.2,
+     "note": "2156 mi"
+    },
+    {
+     "id": "early_west",
+     "team": "LAC",
+     "to": "home",
+     "pts": 0.4,
+     "note": "10:00 AM PT kickoff"
+    }
+   ],
+   "weather": {
+    "temp_f": 83.5,
+    "precip_mm_h": 0,
+    "wind_mph": 8.2,
+    "gust_mph": 11.7,
+    "snow_cm": 0.0,
+    "kind": "forecast"
+   },
+   "indoor": false
+  },
+  {
+   "id": "401873103",
+   "game": "MIA at DEN",
+   "kickoff_pt": "Sun Dec 06 01:05 PM PT",
+   "status": "scheduled",
+   "score": null,
+   "raw_home_line": 12.1,
+   "situational_home_pts": 0.65,
+   "situational_capped": 0.65,
+   "implied_home_margin": 12.8,
+   "market_line": "DEN -16.5",
+   "market_total": 36.5,
+   "market_seen": "DraftKings via ESPN, seen Fri Dec 4 1:03 PM PT",
+   "implied_total": 37.4,
+   "items": [
+    {
+     "id": "turf_same",
+     "team": "MIA",
+     "to": "away",
+     "pts": 0.2,
+     "note": ""
+    },
+    {
+     "id": "bounce_19",
+     "team": "DEN",
+     "to": "home",
+     "pts": 0.4,
+     "note": "lost by 22"
+    },
+    {
+     "id": "losing_streak",
+     "team": "MIA",
+     "to": "away",
+     "pts": 0.2,
+     "note": "5-game losing streak; direction is a guess"
+    },
+    {
+     "id": "third_away_in_four",
+     "team": "MIA",
+     "to": "home",
+     "pts": 0.4,
+     "note": ""
+    },
+    {
+     "id": "warm_to_cold",
+     "team": "MIA",
+     "to": "home",
+     "pts": 0.25,
+     "note": "32F"
+    }
+   ],
+   "weather": {
+    "temp_f": 32.4,
+    "precip_mm_h": 0.03,
+    "wind_mph": 4.0,
+    "gust_mph": 3.4,
+    "snow_cm": 0.0,
+    "kind": "forecast"
+   },
+   "indoor": false
+  },
+  {
+   "id": "401873104",
+   "game": "PHI at ARI",
+   "kickoff_pt": "Sun Dec 06 01:05 PM PT",
+   "status": "scheduled",
+   "score": null,
+   "raw_home_line": -4.8,
+   "situational_home_pts": 0.2,
+   "situational_capped": 0.2,
+   "implied_home_margin": -4.6,
+   "market_line": "PHI -4.5",
+   "market_total": 37.5,
+   "market_seen": "DraftKings via ESPN, seen Fri Dec 4 1:03 PM PT",
+   "implied_total": 38.7,
+   "items": [
+    {
+     "id": "turf_same",
+     "team": "PHI",
+     "to": "away",
+     "pts": 0.2,
+     "note": ""
+    },
+    {
+     "id": "losing_streak",
+     "team": "ARI",
+     "to": "home",
+     "pts": 0.2,
+     "note": "4-game losing streak; direction is a guess"
+    },
+    {
+     "id": "travel_2000",
+     "team": "PHI",
+     "to": "home",
+     "pts": 0.2,
+     "note": "2081 mi"
+    }
+   ],
+   "weather": null,
+   "indoor": true
+  },
+  {
+   "id": "401873106",
+   "game": "CAR at MIN",
+   "kickoff_pt": "Sun Dec 06 01:25 PM PT",
+   "status": "scheduled",
+   "score": null,
+   "raw_home_line": 5.5,
+   "situational_home_pts": 1.8,
+   "situational_capped": 1.5,
+   "implied_home_margin": 7.0,
+   "market_line": "MIN -7",
+   "market_total": 44.5,
+   "market_seen": "DraftKings via ESPN, seen Fri Dec 4 1:03 PM PT",
+   "implied_total": 45.2,
+   "items": [
+    {
+     "id": "turf_same",
+     "team": "CAR",
+     "to": "away",
+     "pts": 0.2,
+     "note": ""
+    },
+    {
+     "id": "off_mnf_away_away",
+     "team": "CAR",
+     "to": "home",
+     "pts": 1.6,
+     "note": "CAR was away Mon Nov 30, now away"
+    },
+    {
+     "id": "third_away_in_four",
+     "team": "CAR",
+     "to": "home",
+     "pts": 0.4,
+     "note": ""
+    }
+   ],
+   "weather": null,
+   "indoor": true
+  },
+  {
+   "id": "401873105",
+   "game": "BUF at NE",
+   "kickoff_pt": "Sun Dec 06 01:25 PM PT",
+   "status": "scheduled",
+   "score": null,
+   "raw_home_line": -11.5,
+   "situational_home_pts": -0.2,
+   "situational_capped": -0.2,
+   "implied_home_margin": -11.7,
+   "market_line": "BUF -8.5",
+   "market_total": 44.5,
+   "market_seen": "DraftKings via ESPN, seen Fri Dec 4 1:03 PM PT",
+   "implied_total": 46.2,
+   "items": [
+    {
+     "id": "turf_opposite",
+     "team": "NE",
+     "to": "home",
+     "pts": 0.2,
+     "note": ""
+    },
+    {
+     "id": "same_division",
+     "team": "BUF",
+     "to": "away",
+     "pts": 0.2,
+     "note": ""
+    },
+    {
+     "id": "regional_pairs",
+     "team": "BUF",
+     "to": "away",
+     "pts": 0.2,
+     "note": ""
+    }
+   ],
+   "weather": {
+    "temp_f": 39.9,
+    "precip_mm_h": 0,
+    "wind_mph": 5.6,
+    "gust_mph": 10.5,
+    "snow_cm": 0.0,
+    "kind": "forecast"
+   },
+   "indoor": false
+  },
+  {
+   "id": "401873107",
+   "game": "HOU at PIT",
+   "kickoff_pt": "Sun Dec 06 05:20 PM PT",
+   "status": "scheduled",
+   "score": null,
+   "raw_home_line": -3.6,
+   "situational_home_pts": 1.05,
+   "situational_capped": 1.05,
+   "implied_home_margin": -2.5,
+   "market_line": "HOU -2.5",
+   "market_total": 37.5,
+   "market_seen": "DraftKings via ESPN, seen Fri Dec 4 1:03 PM PT",
+   "implied_total": 42.6,
+   "items": [
+    {
+     "id": "turf_opposite",
+     "team": "PIT",
+     "to": "home",
+     "pts": 0.2,
+     "note": ""
+    },
+    {
+     "id": "home_snf",
+     "team": "PIT",
+     "to": "home",
+     "pts": 0.8,
+     "note": ""
+    },
+    {
+     "id": "off_ot_home",
+     "team": "HOU",
+     "to": "home",
+     "pts": 0.8,
+     "note": "HOU home OT on Nov 29"
+    },
+    {
+     "id": "hard_rain",
+     "team": "HOU",
+     "to": "away",
+     "pts": 0.75,
+     "note": "4.6 mm/h"
+    }
+   ],
+   "weather": {
+    "temp_f": 59.3,
+    "precip_mm_h": 4.63,
+    "wind_mph": 13.6,
+    "gust_mph": 36.0,
+    "snow_cm": 0.0,
+    "kind": "forecast"
+   },
+   "indoor": false
+  },
+  {
+   "id": "401873108",
+   "game": "DAL at SEA",
+   "kickoff_pt": "Mon Dec 07 05:15 PM PT",
+   "status": "scheduled",
+   "score": null,
+   "raw_home_line": 3.2,
+   "situational_home_pts": 0.8,
+   "situational_capped": 0.8,
+   "implied_home_margin": 4.0,
+   "market_line": "SEA -6.5",
+   "market_total": 51.5,
+   "market_seen": "DraftKings via ESPN, seen Fri Dec 4 1:03 PM PT",
+   "implied_total": 53.1,
+   "items": [
+    {
+     "id": "turf_same",
+     "team": "DAL",
+     "to": "away",
+     "pts": 0.2,
+     "note": ""
+    },
+    {
+     "id": "home_mnf",
+     "team": "SEA",
+     "to": "home",
+     "pts": 0.4,
+     "note": ""
+    },
+    {
+     "id": "night_central",
+     "team": "DAL",
+     "to": "home",
+     "pts": 0.6,
+     "note": "08:15 PM ET kickoff, venue west of home zone"
+    }
+   ],
+   "weather": {
+    "temp_f": 47.5,
+    "precip_mm_h": 0,
+    "wind_mph": 8.8,
+    "gust_mph": 20.6,
+    "snow_cm": 0.0,
+    "kind": "forecast"
+   },
+   "indoor": false
+  }
+ ]
+}
