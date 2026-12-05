@@ -1,0 +1,7 @@
+{
+  "database": "dolt",
+  "backend": "dolt",
+  "dolt_mode": "embedded",
+  "dolt_database": "nfl_advisor",
+  "project_id": "72c9f3a8-96f3-498f-afed-ebe5f02eb7ab"
+}
