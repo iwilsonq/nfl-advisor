@@ -1,0 +1,662 @@
+{
+ "record": {
+  "ats": {
+   "w": 0,
+   "l": 4,
+   "p": 0
+  },
+  "totals": {
+   "w": 1,
+   "l": 1,
+   "p": 0
+  },
+  "note": "Model leans only, Week 13 graded through Mon Dec 7. ATS 0-4, totals 1-1. DAL +7 lost, SEA 36, DAL 10. Ian own bets are not counted here (see ian_own_bets)."
+ },
+ "picks": [
+  {
+   "game": "MIA at DEN",
+   "espn_event_id": "401873103",
+   "week": 13,
+   "type": "spread",
+   "side": "MIA +16.5",
+   "market_line": "DEN -16.5",
+   "book": "DraftKings via ESPN",
+   "seen_at": "Sat Dec 5, 2026 1:06 PM PT (re-checked 1:08 PM PT and 1:52 PM PT; line unchanged)",
+   "implied_line": "DEN -13.0",
+   "gap_pts": 3.5,
+   "reasons": "Biggest spread on the board for a Denver team that is 8-3 on a +4 point differential, with an offense rated +0.3. A 16.5 favorite with a 36.5 total needs about a 26-10 game; Denver has not shown that ceiling. Rating says DEN by 13.0 with the warm-to-cold and bounce-back factors in; still 2.7 short with a classic HFA. Against: MIA is the worst-rated team, RT Austin Jackson and P Pinion out, so expect field-position pain. Saturday add: Broncos activated RB RJ Harvey from IR; he is still listed as questionable. Weather: Open-Meteo ~27F after kickoff, gusts under 4 mph, no precip in the window; WeatherForecast has morning snow and 33-34F, cloudy, around a 2:05 PM MT kickoff.",
+   "kickoff_pt": "Sun Dec 6, 1:05 PM PT",
+   "logged_at": "Sat Dec 5, 2026 1:09 PM PT",
+   "status": "graded",
+   "result": {
+    "result": "L",
+    "final_score": "DEN 41, MIA 10 (margin DEN +31)",
+    "margin_vs_line": "MIA +16.5 lost by 14.5",
+    "closing_line": "DEN -16.5, O/U 36.5 (ESPN summary; open DEN -9.5)",
+    "clv_pts": 0.0,
+    "graded_at": "Sun Dec 6, 2026 8:10 PM PT",
+    "source": "ESPN summary pickcenter (DraftKings) + box score, fetched Sun Dec 6 ~7:56-8:05 PM PT",
+    "note": "Close equals the logged line. Our 8:01 AM PT odds read said DEN -17.5; ESPN summary close says -16.5. Unreconciled, so CLV is taken from the summary close."
+   },
+   "jev_check": {
+    "checked_at": "Sat Dec 5, 2026 1:52 PM PT (Jev run through ~1:55 PM PT)",
+    "result": "verified",
+    "inputs_unconfirmed": [],
+    "note": "Line, records, Jackson and Pinion out, and both weather sources auto-verified. Lean holds. Harvey's Saturday IR activation is new context, not a contradiction. DraftKings via ESPN lines unchanged from 1:08 PM PT at the 1:52 PM PT re-fetch."
+   },
+   "ian_placed": {
+    "placed": true,
+    "at_line": "MIA +16.5",
+    "book_line_logged": "DEN -16.5",
+    "recorded_at": "Sat Dec 5, 2026 2:04 PM PT",
+    "note": "Ian said he placed this pick at the logged line; stake not recorded"
+   },
+   "sunday_refresh": {
+    "checked_at": "Sun Dec 6, 2026 8:02 AM PT",
+    "market_now": "DEN -17.5 O/U 37.5 (DraftKings via ESPN odds feed, 8:01 AM PT)",
+    "note": "Denver dry, 32-35F, calm; DEN moved to -17.5.",
+    "jev": "not run (Jev tools not loaded this run)"
+   }
+  },
+  {
+   "game": "JAX at CHI",
+   "espn_event_id": "401873100",
+   "week": 13,
+   "type": "spread",
+   "side": "JAX +3",
+   "market_line": "CHI -3",
+   "book": "DraftKings via ESPN",
+   "seen_at": "Sat Dec 5, 2026 1:06 PM PT (re-checked 1:08 PM PT and 1:52 PM PT; line unchanged)",
+   "implied_line": "JAX -1.1",
+   "gap_pts": 4.1,
+   "reasons": "Rating says JAX by 1.1; market has CHI -3. JAX is +137 point diff vs CHI +69, and JAX defense (+2.5) is the better unit vs a Bears offense missing TE Loveland with RT Darnell Wright and slot CB Kyler Gordon questionable. Gap is 2.1 even with a classic 1.5 HFA. Against: JAX is thin at skill spots (TE Strange, RB Tuten, WR P. Washington, G Milum out). Rain (about 3 mm/h) and 25-33 mph gusts make points scarce, which favors the dog on a 3. Total passed despite +4.5 shaded gap: the formula ignores weather.",
+   "kickoff_pt": "Sun Dec 6, 10:00 AM PT",
+   "logged_at": "Sat Dec 5, 2026 1:09 PM PT",
+   "status": "graded",
+   "result": {
+    "result": "L",
+    "final_score": "CHI 27, JAX 9 (margin CHI +18)",
+    "margin_vs_line": "JAX +3 lost by 15",
+    "closing_line": "CHI -3, O/U 42.5",
+    "clv_pts": 0.0,
+    "graded_at": "Sun Dec 6, 2026 8:10 PM PT",
+    "source": "ESPN summary pickcenter (DraftKings) + box score, fetched Sun Dec 6 ~7:56-8:05 PM PT",
+    "note": "No line move from logged number."
+   },
+   "jev_check": {
+    "checked_at": "Sat Dec 5, 2026 1:52 PM PT (Jev run through ~1:55 PM PT)",
+    "result": "verified",
+    "inputs_unconfirmed": [],
+    "note": "Line, Loveland out, Wright and Gordon questionable, JAX Strange/Tuten/Washington/Milum out, Chicago rain and 25-33 mph gusts all auto-verified. Lean holds. DraftKings via ESPN lines unchanged from 1:08 PM PT at the 1:52 PM PT re-fetch."
+   },
+   "ian_placed": {
+    "placed": true,
+    "at_line": "JAX +3",
+    "book_line_logged": "CHI -3",
+    "recorded_at": "Sat Dec 5, 2026 2:04 PM PT",
+    "note": "Ian said he placed this pick at the logged line; stake not recorded"
+   },
+   "sunday_refresh": {
+    "checked_at": "Sun Dec 6, 2026 8:02 AM PT",
+    "market_now": "CHI -3 O/U 42.5 (DraftKings via ESPN odds feed, 8:01 AM PT)",
+    "note": "Bears RT Darnell Wright game-time decision (Rapoport).",
+    "jev": "not run (Jev tools not loaded this run)"
+   }
+  },
+  {
+   "game": "WSH at TEN",
+   "espn_event_id": "401873102",
+   "week": 13,
+   "type": "spread",
+   "side": "WSH -3.5",
+   "market_line": "WSH -3.5",
+   "book": "DraftKings via ESPN",
+   "seen_at": "Sat Dec 5, 2026 1:06 PM PT (re-checked 1:08 PM PT and 1:52 PM PT; line unchanged)",
+   "implied_line": "WSH -6.5",
+   "gap_pts": 3,
+   "reasons": "Titans line is broken: LT Dan Moore Jr. and G Chandler Zavala out, so Cam Ward plays behind backups. TEN rated -7.5 overall, defense -4.4. WSH secondary is thin (CB Robertson out) but TEN has little to exploit it with (WR Dike placed on IR Saturday for the rest of the season; Tate questionable). Gap 3.0 (2.1 with a classic HFA). Open-Meteo: gusts as high as 37.8 mph and 0.7-1.4 mm/h of rain in the kickoff window. WeatherForecast: Heavy Rain as the day condition and at 1:00 PM CT (69F). Total passed for that reason.",
+   "kickoff_pt": "Sun Dec 6, 10:00 AM PT",
+   "logged_at": "Sat Dec 5, 2026 1:09 PM PT",
+   "status": "graded",
+   "result": {
+    "result": "L",
+    "final_score": "TEN 27, WSH 20 (margin TEN +7)",
+    "margin_vs_line": "WSH -3.5 lost by 10.5",
+    "closing_line": "WSH -3.5, O/U 41.5",
+    "clv_pts": 0.0,
+    "graded_at": "Sun Dec 6, 2026 8:10 PM PT",
+    "source": "ESPN summary pickcenter (DraftKings) + box score, fetched Sun Dec 6 ~7:56-8:05 PM PT",
+    "note": "No line move from logged number. Daniels left with a left-ankle injury; Mariota played most snaps."
+   },
+   "jev_check": {
+    "checked_at": "Sat Dec 5, 2026 1:52 PM PT (Jev run through ~1:55 PM PT)",
+    "result": "verified",
+    "inputs_unconfirmed": [],
+    "note": "Line, Moore and Zavala out, Robertson out, Dike to IR, Tate questionable, Nissan Stadium gusts to 37.8 and Nashville Heavy Rain all auto-verified. Lean holds. DraftKings via ESPN lines unchanged from 1:08 PM PT at the 1:52 PM PT re-fetch."
+   },
+   "ian_placed": {
+    "placed": true,
+    "at_line": "WSH -3.5",
+    "book_line_logged": "WSH -3.5",
+    "recorded_at": "Sat Dec 5, 2026 2:04 PM PT",
+    "note": "Ian said he placed this pick at the logged line; stake not recorded"
+   },
+   "sunday_refresh": {
+    "checked_at": "Sun Dec 6, 2026 8:02 AM PT",
+    "market_now": "WSH -3.5 O/U 41.5 (DraftKings via ESPN odds feed, 8:01 AM PT)",
+    "note": "Nashville rain dropped out of forecast; implied WSH -6.3, gap 2.8.",
+    "jev": "not run (Jev tools not loaded this run)"
+   }
+  },
+  {
+   "game": "DAL at SEA",
+   "espn_event_id": "401873108",
+   "week": 13,
+   "type": "spread",
+   "side": "DAL +7",
+   "market_line": "SEA -7",
+   "book": "DraftKings via ESPN",
+   "seen_at": "Sat Dec 5, 2026 1:06 PM PT (re-checked 1:08 PM PT and 1:52 PM PT; line unchanged)",
+   "implied_line": "SEA -4.0",
+   "gap_pts": 3,
+   "reasons": "Rating SEA by 4.0; market is SEA -7. Dallas offense (+6.1) is still the better unit, and Seattle's offense rates average (+0.3) with RB J. Price lost for the year, RT Abraham Lucas now out, and Kupp questionable after a Friday DNP. Correction from the 1:10 PM PT card: Nwosu, DeMarcus Lawrence and Ernest Jones IV were listed as questionable then and are Active on the 1:52 PM PT ESPN feed; DT Jarran Reed is Out, not questionable. Against: DAL defense -4.9; TE Ferguson is still questionable after a Friday DNP (Saturday practice report not yet in the feed), Turpin out. Gap unchanged at 3.0 (2.1 with classic HFA). Lean holds on the number; the depleted-front rationale no longer applies except for Reed. Recheck Monday.",
+   "kickoff_pt": "Mon Dec 7, 5:15 PM PT",
+   "logged_at": "Sat Dec 5, 2026 1:09 PM PT",
+   "status": "graded",
+   "result": {
+    "result": "L",
+    "final_score": "SEA 36, DAL 10 (margin SEA +26)",
+    "margin_vs_line": "DAL +7 lost by 19",
+    "closing_line": "SEA -6.5, O/U 50.5 (DraftKings via ESPN summary)",
+    "clv_pts": 0.5,
+    "graded_at": "Mon Dec 7, 2026 11:00 PM PT",
+    "source": "ESPN summary 401873108, fetched Mon Dec 7 ~10:57 PM PT",
+    "note": "Logged at SEA -7. Close SEA -6.5, so DAL +7 was 0.5 better than the close. Under the Dec 6 settings the Monday number was SEA -4.7, a 1.3 gap vs SEA -6, below the lean bar; the Saturday lean is still graded at the logged +7. DAL lost 3 turnovers (Prescott strip-sack fumble, 2 INTs). SEA ran for 208 yards and 4 rushing TDs. DAL scored 10 in the first quarter and 0 after. Quarter scores DAL 10-0-0-0, SEA 14-16-0-6."
+   },
+   "jev_check": {
+    "checked_at": "Sat Dec 5, 2026 1:52 PM PT (Jev run through ~1:55 PM PT)",
+    "result": "corrected",
+    "contradicted": [
+     "SEA LB Nwosu, DeMarcus Lawrence and Ernest Jones IV listed as questionable (now Active)",
+     "SEA DT Jarran Reed listed as questionable (now Out)"
+    ],
+    "inputs_unconfirmed": [
+     "Jake Ferguson's Monday status (questionable; Friday DNP only; Saturday report not yet posted)"
+    ],
+    "note": "Line, Price season-ending, Lucas out, Kupp questionable/Friday DNP, Ferguson Friday DNP, Turpin out auto-verified. The earlier front-seven 'all questionable' claim was contradicted and has been corrected. Numeric gap and market line are unchanged, so the lean is kept. DraftKings via ESPN lines unchanged from 1:08 PM PT at the 1:52 PM PT re-fetch."
+   },
+   "ian_placed": {
+    "placed": true,
+    "at_line": "DAL +7",
+    "book_line_logged": "SEA -7",
+    "recorded_at": "Sat Dec 5, 2026 2:04 PM PT",
+    "note": "Ian said he placed this pick at the logged line; stake not recorded"
+   }
+  },
+  {
+   "game": "DET at ATL",
+   "espn_event_id": "401873098",
+   "week": 13,
+   "type": "total",
+   "side": "Under 53.5",
+   "market_line": "O/U 53.5",
+   "book": "DraftKings via ESPN",
+   "seen_at": "Sat Dec 5, 2026 1:06 PM PT (re-checked 1:08 PM PT and 1:52 PM PT; line unchanged)",
+   "implied_line": "49.6 (raw 52.5, shaded -2.9)",
+   "gap_pts": 3.9,
+   "reasons": "Highest total on the slate, indoors. Raw formula already 1 under; shaded 49.6 vs 53.5 (gap 3.9). Lions offense +5.6 vs Falcons offense -0.8. ESPN injury comments still say Penix is questionable (back), did not practice Friday, MRI pending, and that Dalton starts if Penix is out; Jev did not auto-verify the questionable-back tag or the Dalton contingency (review). Those two inputs are marked unconfirmed. The lean does not require a Dalton start and is kept on the shaded total gap.",
+   "kickoff_pt": "Sun Dec 6, 10:00 AM PT",
+   "logged_at": "Sat Dec 5, 2026 1:09 PM PT",
+   "status": "graded",
+   "result": {
+    "result": "W",
+    "final_score": "DET 20, ATL 12 (total 32)",
+    "margin_vs_line": "Under 53.5 won by 21.5",
+    "closing_line": "O/U 54.5 (DET -6.5)",
+    "clv_pts": 1.0,
+    "graded_at": "Sun Dec 6, 2026 8:10 PM PT",
+    "source": "ESPN summary pickcenter (DraftKings) + box score, fetched Sun Dec 6 ~7:56-8:05 PM PT",
+    "note": "Closed a point above our number, so +1.0 CLV for the Under."
+   },
+   "jev_check": {
+    "checked_at": "Sat Dec 5, 2026 1:52 PM PT (Jev run through ~1:55 PM PT)",
+    "result": "verified, with unconfirmed inputs",
+    "inputs_unconfirmed": [
+     "Penix listed questionable with a back injury (Jev review)",
+     "Dalton starts if Penix cannot play (Jev review)"
+    ],
+    "note": "DET -6.5 / 53.5 and indoor stadium auto-verified. Penix not practicing Friday and an MRI being planned were auto-verified. Jev sent the questionable-back designation and the Dalton-if-out comment to review, so those are unconfirmed even though the ESPN comments state them. Lean kept. DraftKings via ESPN lines unchanged from 1:08 PM PT at the 1:52 PM PT re-fetch."
+   },
+   "ian_placed": {
+    "placed": true,
+    "at_line": "Under 53.5",
+    "book_line_logged": "O/U 53.5",
+    "recorded_at": "Sat Dec 5, 2026 2:04 PM PT",
+    "note": "Ian said he placed this pick at the logged line; stake not recorded"
+   },
+   "sunday_refresh": {
+    "checked_at": "Sun Dec 6, 2026 8:02 AM PT",
+    "market_now": "DET -6.5 O/U 54.5 (DraftKings via ESPN odds feed, 8:01 AM PT)",
+    "note": "Penix expected to start (Rapoport, Fowler, Sun AM); final at inactives.",
+    "jev": "not run (Jev tools not loaded this run)"
+   }
+  },
+  {
+   "game": "GB at NO",
+   "espn_event_id": "401873099",
+   "week": 13,
+   "type": "total",
+   "side": "Under 44.5",
+   "market_line": "O/U 44.5; GB -6",
+   "book": "DraftKings via ESPN",
+   "seen_at": "Sun Dec 6, 2026 8:01 AM PT",
+   "implied_line": "40.5 (raw 43.4, shaded -2.9)",
+   "gap_pts": 4,
+   "reasons": "Saints offense rated -3.1 with Rattler starting (Shough out) vs GB defense +0.8; GB offense only +0.4. Indoors. Against: Jacobs and Golden back for GB (Pelissero, Schefter Sun AM); -2.9 shade is a crude constant and games have run 1.0 over the close this season.",
+   "kickoff_pt": "Sun Dec 6, 10:00 AM PT",
+   "logged_at": "Sun Dec 6, 2026 8:05 AM PT",
+   "status": "graded",
+   "result": {
+    "result": "L",
+    "final_score": "GB 33, NO 20 (total 53)",
+    "margin_vs_line": "Under 44.5 lost by 8.5 (not placed by Ian)",
+    "closing_line": "O/U 44.5 (GB -6.5)",
+    "clv_pts": 0.0,
+    "graded_at": "Sun Dec 6, 2026 8:10 PM PT",
+    "source": "ESPN summary pickcenter (DraftKings) + box score, fetched Sun Dec 6 ~7:56-8:05 PM PT",
+    "note": "Not placed. Lean existed only because of the -2.9 shade (raw formula 43.4 vs 44.5)."
+   },
+   "jev_check": {
+    "checked_at": null,
+    "result": "not run",
+    "inputs_unconfirmed": [
+     "market total 44.5",
+     "Rattler starting",
+     "Jacobs/Golden playing"
+    ],
+    "note": "Jev tools were not loaded in this routine run; line read directly from ESPN odds feed, statuses from reporters' own X posts."
+   },
+   "ian_placed": {
+    "placed": false
+   }
+  }
+ ],
+ "notes": "Leans only; no sizing. Spread leans need 2.5+ pts not driven only by the home-edge choice; totals 3+ after shading by the slate bias. Backtest shows no proven edge (model MAE 8.78 vs market 8.81). Jev check Sat Dec 5, 2026 1:52-1:55 PM PT; Jev probabilities are not used as pick confidence. | Mon Dec 7 8:10 AM PT: no new leans. DAL at SEA now SEA -6/51.5 vs model SEA -4.7/53.7 (pass both). Logged DAL +7 stays pending at its logged line.",
+ "ian_own_bets": [
+  {
+   "week": 13,
+   "game": "SF at NYG",
+   "espn_event_id": "401873095",
+   "bet": "SF -6.5",
+   "type": "spread",
+   "result": "W",
+   "final_score": "SF 33, NYG 23 (margin SF +10)",
+   "margin_vs_line": "covered by 3.5",
+   "closing_line": "SF -7, O/U 47.5",
+   "clv_pts_vs_close": 0.5,
+   "our_number": "SF -6.9",
+   "model_view": "Pass. Gap 0.1 toward NYG at the card line; Ian got 0.4 better than our number.",
+   "agrees_with_model": "neutral (no lean)",
+   "stake": "unknown",
+   "odds": "unknown",
+   "bet_time": "not recorded",
+   "in_model_record": false,
+   "recorded_at": "Sun Dec 6, 2026 8:10 PM PT",
+   "source": "Ian message t17u; close from ESPN summary pickcenter"
+  },
+  {
+   "week": 13,
+   "game": "KC at LAR (Thu Dec 3)",
+   "espn_event_id": "401873096",
+   "bet": "KC +2.5",
+   "type": "spread",
+   "result": "W",
+   "final_score": "KC 17, LAR 10 (margin KC +7)",
+   "margin_vs_line": "covered by 9.5",
+   "closing_line": "KC -1.5, O/U 43.5",
+   "clv_pts_vs_close": 4.0,
+   "our_number": "LAR -0.3",
+   "model_view": "Pass. Our number had LAR by 0.3, so KC +2.5 was 2.8 better than our number and below the lean bar. Note: Ian's +2.5 was bet at a line that is not the closing line (KC closed -1.5); bet time not recorded.",
+   "agrees_with_model": "same side as value, below lean bar",
+   "stake": "unknown",
+   "odds": "unknown",
+   "bet_time": "not recorded",
+   "in_model_record": false,
+   "recorded_at": "Sun Dec 6, 2026 8:10 PM PT",
+   "source": "Ian message t17u; close from ESPN summary pickcenter"
+  },
+  {
+   "week": 13,
+   "game": "HOU at PIT",
+   "espn_event_id": "401873107",
+   "bet": "PIT moneyline",
+   "type": "moneyline",
+   "result": "W",
+   "final_score": "PIT 13, HOU 10 (final, ESPN Sun Dec 6 ~8:10 PM PT)",
+   "closing_line": "HOU -2.5, O/U 36.5",
+   "our_number": "HOU -2.1",
+   "model_view": "Pass. Our number was HOU by 2.1, so PIT ML is against the model side (model had 0.4 toward PIT at the -2.5 card line, i.e. almost no edge either way). PIT won outright by 3; PIT +2.5 would also have covered.",
+   "agrees_with_model": "against model side",
+   "stake": "unknown",
+   "odds": "unknown",
+   "bet_time": "not recorded",
+   "in_model_record": false,
+   "recorded_at": "Sun Dec 6, 2026 8:10 PM PT",
+   "source": "Ian message relayed by parent agent; score from ESPN",
+   "margin_vs_line": "PIT won outright (moneyline); odds unknown so payout not computed"
+  }
+ ],
+ "week13_sunday_review": {
+  "reviewed_at": "Sun Dec 6, 2026 8:10 PM PT",
+  "sources": "ESPN summary endpoint (box score, drives, scoring plays, pickcenter close) for 13 Week 13 games; public X posts via x namespace (Daniels injury; recaps). Grok-generated X news summaries used only as secondary color.",
+  "pass_review": {
+   "basis": "Graded at the 8:01 AM PT card line; closing line shown in picks. Gap = |our number - card line|. Direction = side our number favored vs the line.",
+   "sides": [
+    {
+     "game": "CIN at CLE",
+     "ours": "CIN -10.5",
+     "card": "CIN -7",
+     "close": "CIN -7",
+     "gap": 3.5,
+     "direction": "CIN",
+     "final": "CLE 27, CIN 10",
+     "margin_vs_line": "-24",
+     "dir_result": "L",
+     "gap_with_classic_hfa": 1.8
+    },
+    {
+     "game": "BUF at NE",
+     "ours": "BUF -11.7",
+     "card": "BUF -8.5",
+     "close": "BUF -8.5",
+     "gap": 3.2,
+     "direction": "BUF",
+     "final": "NE 26, BUF 24",
+     "margin_vs_line": "-10.5",
+     "dir_result": "L",
+     "gap_with_classic_hfa": 1.5
+    },
+    {
+     "game": "GB at NO",
+     "ours": "GB -4.7",
+     "card": "GB -6",
+     "close": "GB -6.5",
+     "gap": 1.3,
+     "direction": "NO",
+     "final": "GB 33, NO 20",
+     "margin_vs_line": "-7 (NO +6)",
+     "dir_result": "L"
+    },
+    {
+     "game": "LAC at TB",
+     "ours": "TB -7.1",
+     "card": "TB -6",
+     "close": "TB -6",
+     "gap": 1.1,
+     "direction": "TB",
+     "final": "TB 20, LAC 12",
+     "margin_vs_line": "+2",
+     "dir_result": "W"
+    },
+    {
+     "game": "PHI at ARI",
+     "ours": "PHI -4.6",
+     "card": "PHI -3.5",
+     "close": "PHI -3.5",
+     "gap": 1.1,
+     "direction": "PHI",
+     "final": "ARI 39, PHI 38",
+     "margin_vs_line": "-4.5",
+     "dir_result": "L"
+    },
+    {
+     "game": "DET at ATL",
+     "ours": "DET -7.4",
+     "card": "DET -6.5",
+     "close": "DET -6.5",
+     "gap": 0.9,
+     "direction": "DET",
+     "final": "DET 20, ATL 12",
+     "margin_vs_line": "+1.5",
+     "dir_result": "W"
+    },
+    {
+     "game": "SF at NYG",
+     "ours": "SF -6.9",
+     "card": "SF -7",
+     "close": "SF -7",
+     "gap": 0.1,
+     "direction": "NYG",
+     "final": "SF 33, NYG 23",
+     "margin_vs_line": "-3 (NYG +7)",
+     "dir_result": "L"
+    },
+    {
+     "game": "CAR at MIN",
+     "ours": "MIN -7.0",
+     "card": "MIN -7",
+     "close": "MIN -6.5",
+     "gap": 0.0,
+     "direction": "none",
+     "final": "MIN 30, CAR 17",
+     "margin_vs_line": "MIN covered by 6",
+     "dir_result": "no side"
+    },
+    {
+     "game": "HOU at PIT",
+     "ours": "HOU -2.1",
+     "card": "HOU -2.5",
+     "close": "HOU -2.5",
+     "gap": 0.4,
+     "direction": "PIT",
+     "final": "PIT 13, HOU 10",
+     "margin_vs_line": "PIT +2.5 covered by 5.5",
+     "dir_result": "W"
+    }
+   ],
+   "totals": [
+    {
+     "game": "JAX at CHI",
+     "ours": 48.0,
+     "card_total": 42.5,
+     "gap": 5.5,
+     "direction": "Over",
+     "actual": 36,
+     "dir_result": "L",
+     "weather_pass": true
+    },
+    {
+     "game": "DET at ATL",
+     "ours": 49.6,
+     "card_total": 54.5,
+     "gap": -4.9,
+     "direction": "Under",
+     "actual": 32,
+     "dir_result": "W",
+     "note": "Ian placed"
+    },
+    {
+     "game": "WSH at TEN",
+     "ours": 45.5,
+     "card_total": 41.5,
+     "gap": 4.0,
+     "direction": "Over",
+     "actual": 47,
+     "dir_result": "W",
+     "weather_pass": true
+    },
+    {
+     "game": "GB at NO",
+     "ours": 40.5,
+     "card_total": 44.5,
+     "gap": -4.0,
+     "direction": "Under",
+     "actual": 53,
+     "dir_result": "L",
+     "note": "logged lean, not placed"
+    },
+    {
+     "game": "CIN at CLE",
+     "ours": 42.6,
+     "card_total": 39.5,
+     "gap": 3.1,
+     "direction": "Over",
+     "actual": 37,
+     "dir_result": "L"
+    },
+    {
+     "game": "MIA at DEN",
+     "ours": 34.5,
+     "card_total": 37.5,
+     "gap": -3.0,
+     "direction": "Under",
+     "actual": 51,
+     "dir_result": "L",
+     "note": "passed, on the bar; close 36.5"
+    },
+    {
+     "game": "HOU at PIT",
+     "ours": 39.7,
+     "card_total": 36.5,
+     "gap": 3.2,
+     "direction": "Over",
+     "actual": 23,
+     "dir_result": "L"
+    },
+    {
+     "game": "PHI at ARI",
+     "ours": 35.8,
+     "card_total": 38.5,
+     "gap": -2.7,
+     "direction": "Under",
+     "actual": 77,
+     "dir_result": "L"
+    },
+    {
+     "game": "CAR at MIN",
+     "ours": 42.3,
+     "card_total": 44.5,
+     "gap": -2.2,
+     "direction": "Under",
+     "actual": 47,
+     "dir_result": "L",
+     "note": "close 45.5"
+    },
+    {
+     "game": "SF at NYG",
+     "ours": 48.8,
+     "card_total": 47.5,
+     "gap": 1.3,
+     "direction": "Over",
+     "actual": 56,
+     "dir_result": "W"
+    },
+    {
+     "game": "BUF at NE",
+     "ours": 43.3,
+     "card_total": 44.5,
+     "gap": -1.2,
+     "direction": "Under",
+     "actual": 50,
+     "dir_result": "L"
+    },
+    {
+     "game": "LAC at TB",
+     "ours": 41.7,
+     "card_total": 41.5,
+     "gap": 0.2,
+     "direction": "Over",
+     "actual": 32,
+     "dir_result": "L"
+    }
+   ],
+   "side_buckets": {
+    "0-1": "2-1 (DET W, HOU W at 0.4 toward PIT; SF L; MIN gap 0.0 no side)",
+    "1-2": "1-2 (TB W; PHI, GB L)",
+    "2-3": "0-1 (WSH L; WSH was 3.0 at logged line)",
+    "3+": "0-4 (MIA, JAX, CIN, BUF all L)",
+    "overall": "3-8 on 11 decided sides; DAL Monday",
+    "caveat": "11 games. One week is noise."
+   },
+   "total_buckets": {
+    "0-1": "0-1 (TB)",
+    "1-2": "1-1 (SF W, BUF L)",
+    "2-3": "0-2 (PHI, MIN)",
+    "3+": "2-5 (DET, WSH W; JAX, CIN, GB, MIA, HOU L)",
+    "overall": "3-9 on 12 decided",
+    "unders_vs_overs": "Unders 1-5, overs 2-4"
+   },
+   "passes_that_would_have_won_at_3plus": "None on sides. Total passes that would have won: WSH Over 45.5 vs 41.5 (weather pass; went 47). No pass would have been a good play on a >=2.5 gap."
+  },
+  "stats": {
+   "n_games": 12,
+   "home_margin_actual_minus_ours_mean": 8.1,
+   "home_margin_actual_minus_card_mean": 6.7,
+   "home_margin_actual_minus_close_mean": 6.8,
+   "mae_margin": {
+    "ours": 10.1,
+    "card": 8.58,
+    "close": 8.67
+   },
+   "resid_sd_ours": 10.0,
+   "home_teams_won_outright": "9 of 12 (CHI, CLE, TEN, TB, DEN, ARI, MIN, NE, PIT); road: DET, GB, SF",
+   "avg_total": {
+    "actual": 45.1,
+    "close": 42.75,
+    "raw_formula": 45.6,
+    "shaded": 42.7
+   },
+   "mae_total": {
+    "shaded": 12.66,
+    "close": 11.42,
+    "raw": 12.41
+   },
+   "note": "12 games (HOU-PIT now final). Home teams beat the market by about 6.8 and our number by 8.1, so most of the home-side miss is shared with the market. SD of the mean margin residual is about 2.9 points, so the extra 1.4 over the market is inside noise. Model MAE this week: ours 10.1 vs card 8.6 vs close 8.7. Totals: actual avg 45.1 vs close 42.75 (+2.3); raw formula averaged 45.6 (0.5 high) while the shaded numbers averaged 42.7, so the shade turned a roughly right formula into a 2.4-point miss on this slate."
+  },
+  "post_mortem": {
+   "MIA +16.5": {
+    "verdict": "mostly structural (a)",
+    "numbers": "DEN 397 yds, 5.7 ypp, 9-of-13 third down, 37:23 TOP, 5-of-5 red zone; MIA 177 yds, 3.8 ypp, 1-of-10 third down, 4 sacks. Turnovers 0-0, no return TDs. DEN won by 31 vs our 13 and market 16.5.",
+    "closing_line": "DEN -16.5, CLV 0",
+    "factors": "(a) DEN rated 2.2 overall on a +4 point diff; the market was also 14.5 low. (b) nothing new in the box beyond Pinion out, which was listed. (c) none: no turnovers, and the TDs came on 13-play 91-yard, 8-play 80-yard and 12-play 54-yard drives."
+   },
+   "JAX +3": {
+    "verdict": "mostly variance (c), some (a)",
+    "numbers": "JAX 4 turnovers (3 INT, 1 kick-return fumble) vs CHI 0. CHI 316 yds 5.1 ypp vs JAX 245 yds 3.8 ypp, JAX 3-of-16 third down. 13 of CHI 27 points followed JAX turnovers on short fields (drive starts at JAX 26, 32, 47). Odunze 49 and 44 yd TDs.",
+    "closing_line": "CHI -3, CLV 0",
+    "factors": "(a) possible: JAX rated 6.5 on a +137 diff, offense 3.8 ypp. (b) Caleb Williams was listed questionable (finger) but played; no new in-game injury found. (c) turnovers plus 2 deep shots. JAX led 9-0 early."
+   },
+   "WSH -3.5": {
+    "verdict": "mostly (b) game-specific, plus (c)",
+    "numbers": "Daniels hurt his left ankle on the 3rd offensive play (Q1 14:00 per ESPN play text), returned, then was ruled out for the second half (X posts, Cover3 recap). Mariota played most snaps (14/24, 240 yds) with no practice reps per his own postgame quote. TEN: Tate 83-yd TD on first scrimmage play, 187 receiving yards, 37:59 TOP, 9-of-19 third down; Mariota strip-sack with 8:39 left set up the clinching TD (TEN start WSH 45).",
+    "closing_line": "WSH -3.5, CLV 0",
+    "factors": "Our model values Daniels over Mariota at 4.0 pts: with Mariota the number was about WSH -2.3, short of -3.5, so the lean disappears. (a) TEN rated -7.5 played 27 pts and 391 yds. WSH offense 6.3 ypp was fine."
+   },
+   "GB-NO U44.5": {
+    "verdict": "structural (a) in the shade, plus (c)",
+    "numbers": "GB 415 yds, 7.0 ypp, Love 19/31 325 yds, Watson 57-yd TD, Golden 53 and 33 yd catches. NO 246 rush yards on 41 carries, 69 plays. NO fumbled an aborted snap at its own 12 and GB scored on a 9-yd drive (7 points). 128 total plays.",
+    "closing_line": "44.5, CLV 0",
+    "factors": "Raw formula was 43.4 vs 44.5, so the Under came only from the -2.9 shade. Shade flawed this week."
+   },
+   "DET-ATL U53.5": {
+    "verdict": "win, credit limited",
+    "numbers": "32 points: ATL threw 2 INT, DET took a safety (Goff sacked in his end zone) and missed a 63-yd FG. Closed 54.5 for +1.0 CLV. Dalton played nearly all snaps (23/40); Penix threw one pass (0/1), so the QB was not as rated.",
+    "closing_line": "O/U 54.5, CLV +1.0"
+   }
+  },
+  "tuesday_re_rate_considerations": [
+   "Do not refit WSH/TEN on this game without a Daniels adjustment: Daniels left in Q1, Mariota played with no prep. Check Daniels Monday scans before the Tuesday re-rate; he was not on our questionable-QB list.",
+   "Refit base_home with these games. Home teams beat our number by 8.1 and the market by 6.8 over 12 games. Rough arithmetic only: adding 12 games at +8.1 to ~180 games moves base_home up about 0.5 if all else is equal. Let the refit decide; one week is noise.",
+   "Upgrade candidates: DEN (31-pt win, 2.2 overall on +4 diff), CHI (18-pt win but JAX had 4 turnovers, so discount), CLE (27-10 over CIN; Sanders second start; rated -4.2, QB value 1.5). Margins above 24 are already capped in the ridge.",
+   "CIN rated 5.9: lost 27-10 with 5 sacks and 2 turnovers; Burrow played on an ankle per Schefter. Check whether QB-injured games should carry a flag.",
+   "Totals shade: this slate went +2.3 over the close, and the raw formula averaged 45.6 vs 45.1 actual, so the shade (-2.9) turned a near-unbiased formula into unders 1-5. Season note says actual totals are +1.0 over the close (formula about 1.9 above actual, not 2.9). Consider a shade nearer 2.0 and do not treat the shade as a lean source.",
+   "ATL: Dalton played nearly all snaps (Penix threw one pass). PHI/ARI: Milton and Slovis games went 77 total points; consider whether QB-backup totals need a pace term.",
+   "Gap bucket 3+ went 0-4 this week; the backtest says no proven edge. Keep the lean bar and the home-edge filter, and keep reporting closing-line value separately."
+  ]
+ },
+ "week13_grade_check": {
+  "checked_at": "Tue Dec 8, 2026 9:26 AM PT",
+  "source": "ESPN scoreboard week 13 + ESPN summary pickcenter (DraftKings close), fetched Tue Dec 8 ~9:14 AM PT; Jev screen pass; Jev verify 14/14 final scores and 9/9 closing lines verified.",
+  "result": "All six Week 13 model leans match the final scores and closing lines already logged. No regrade. Model Week 13 = season: ATS 0-4-0, totals 1-1-0. Ian own bets 3-0 (separate)."
+ }
+}

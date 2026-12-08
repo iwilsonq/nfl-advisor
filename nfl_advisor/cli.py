@@ -1,0 +1,177 @@
+"""One entry point for the weekly ratings operation."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from nfl_advisor.alerts import compare_late
+from nfl_advisor.board import build_board, load_lines
+from nfl_advisor.errors import OpsError
+from nfl_advisor.games import load_box, load_completed_games, read_json
+from nfl_advisor.grade import grade_log
+from nfl_advisor.logging_ops import promote_draft, save_draft
+from nfl_advisor.model import HOME_PRIOR_N, qb_table, rerate, starters_from_ratings
+from nfl_advisor.synccheck import check_sync
+
+ROOT = Path(__file__).resolve().parents[1]
+FIXTURES = ROOT / "data" / "fixtures"
+PUBLISHED = ROOT / "data" / "published"
+
+
+def _dump(payload, out):
+    text = json.dumps(payload, indent=1)
+    if out:
+        Path(out).write_text(text + "\n")
+    else:
+        print(text)
+
+
+def _cmd_rerate(args):
+    games = load_completed_games(args.games, args.schedule, args.summaries)
+    box = load_box(args.box, args.summaries)
+    factors = read_json(args.factors)
+    qvals = qb_table(read_json(args.qvals))
+    teams = read_json(args.teams)
+    ratings = read_json(args.starters)
+    starters = starters_from_ratings(ratings)
+    payload = rerate(
+        games, box, factors, qvals, teams, starters,
+        home_prior_n=0 if args.no_home_prior else HOME_PRIOR_N,
+    )
+    _dump(payload, args.out)
+    return 0
+
+
+def _cmd_board(args):
+    ratings = read_json(args.ratings)
+    lines = load_lines(args.lines)
+    qvals = qb_table(read_json(args.qvals)) if args.qvals else {}
+    changes = read_json(args.injuries).get("qb_changes") if args.injuries else None
+    caveats = read_json(args.injuries).get("caveats") if args.injuries else None
+    board = build_board(
+        ratings, lines, qvals=qvals, seen_at=args.seen_at, qb_changes=changes, caveats=caveats,
+        data_dir=None if args.data_dir == "" else args.data_dir,
+    )
+    board["week"] = args.week
+    _dump(board, args.out)
+    return 0
+
+
+def _cmd_grade(args):
+    payload = grade_log(read_json(args.picks), read_json(args.finals), read_json(args.closes) if args.closes else {})
+    _dump(payload, args.out)
+    return 0
+
+
+def _cmd_sync(args):
+    page = Path(args.page).read_text()
+    result = check_sync(page, read_json(args.ratings), read_json(args.picks), read_json(args.teams))
+    _dump(result, args.out)
+    return 0
+
+
+def _cmd_draft(args):
+    board = read_json(args.board)
+    draft = save_draft(board, not_for_log=args.not_for_log, reason=args.reason)
+    _dump(draft, args.out)
+    return 0
+
+
+def _cmd_promote(args):
+    draft = read_json(args.draft)
+    picks = read_json(args.picks)
+    updated, marked, added = promote_draft(draft, picks, now=args.now, logged_at=args.logged_at)
+    _dump({"picks": updated, "draft": marked, "added": added}, args.out)
+    return 0
+
+
+def _cmd_alert(args):
+    payload = compare_late(read_json(args.board), read_json(args.updates), qb_table(read_json(args.qvals)))
+    _dump(payload, args.out)
+    return 0
+
+
+def build_parser():
+    parser = argparse.ArgumentParser(prog="nfl-advisor", description="Weekly NFL ratings operations.")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    rerate = sub.add_parser("rerate", help="Refit team ratings, base home, and the totals shade.")
+    rerate.add_argument("--games", default=str(FIXTURES / "completed_games.json"))
+    rerate.add_argument("--schedule", default=str(FIXTURES / "completed_schedule.json"))
+    rerate.add_argument("--summaries", default=None, help="Directory of ESPN summaries for finals missing from --games.")
+    rerate.add_argument("--box", default=str(FIXTURES / "box_pass.json"))
+    rerate.add_argument("--factors", default=str(FIXTURES / "factors_by_game.json"))
+    rerate.add_argument("--qvals", default=str(FIXTURES / "qvals.json"))
+    rerate.add_argument("--teams", default=str(ROOT / "teams.json"))
+    rerate.add_argument("--starters", default=str(PUBLISHED / "ratings.json"))
+    rerate.add_argument("--no-home-prior", action="store_true")
+    rerate.add_argument("--out")
+    rerate.set_defaults(func=_cmd_rerate)
+
+    board = sub.add_parser("board", help="Build one slate board from the lines supplied for this run.")
+    board.add_argument("--week", type=int, required=True)
+    board.add_argument("--lines", required=True)
+    board.add_argument("--seen-at", default=None, help="Required when --lines is an undated scoreboard snapshot.")
+    board.add_argument("--ratings", default=str(PUBLISHED / "ratings.json"))
+    board.add_argument("--qvals", default=str(FIXTURES / "qvals.json"))
+    board.add_argument("--injuries", default=None)
+    board.add_argument("--data-dir", default=str(ROOT), help="Season files used when a line does not include sit_home_pts. Weather is read from the cache only.")
+    board.add_argument("--out")
+    board.set_defaults(func=_cmd_board)
+
+    grade = sub.add_parser("grade", help="Grade the pick log from finals and closing lines.")
+    grade.add_argument("--picks", default=str(PUBLISHED / "picks.json"))
+    grade.add_argument("--finals", required=True)
+    grade.add_argument("--closes", default=None)
+    grade.add_argument("--out")
+    grade.set_defaults(func=_cmd_grade)
+
+    sync = sub.add_parser("sync-check", help="Fail if the page, ratings, and pick log disagree.")
+    sync.add_argument("--page", default=str(PUBLISHED / "page_after.tsx"))
+    sync.add_argument("--ratings", default=str(PUBLISHED / "ratings.json"))
+    sync.add_argument("--picks", default=str(PUBLISHED / "picks.json"))
+    sync.add_argument("--teams", default=str(ROOT / "teams.json"))
+    sync.add_argument("--out")
+    sync.set_defaults(func=_cmd_sync)
+
+    draft = sub.add_parser("draft", help="Save a board as a draft. Does not write the pick log.")
+    draft.add_argument("--board", required=True)
+    draft.add_argument("--not-for-log", action="store_true")
+    draft.add_argument("--reason", default=None)
+    draft.add_argument("--out")
+    draft.set_defaults(func=_cmd_draft)
+
+    promote = sub.add_parser("promote", help="Write a draft's leans into the pick log, only before kickoff.")
+    promote.add_argument("--draft", required=True)
+    promote.add_argument("--picks", default=str(PUBLISHED / "picks.json"))
+    promote.add_argument("--now", required=True, help="ISO timestamp the promote is running at.")
+    promote.add_argument("--logged-at", default=None)
+    promote.add_argument("--out")
+    promote.set_defaults(func=_cmd_promote)
+
+    alert = sub.add_parser("late-alert", help="Flag implied-number moves of 1.0 point or more.")
+    alert.add_argument("--board", required=True)
+    alert.add_argument("--updates", required=True)
+    alert.add_argument("--qvals", default=str(FIXTURES / "qvals.json"))
+    alert.add_argument("--out")
+    alert.set_defaults(func=_cmd_alert)
+    return parser
+
+
+def main(argv=None):
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    try:
+        if args.command == "board" and args.week is None:
+            raise OpsError("board needs --week")
+        return args.func(args)
+    except OpsError as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

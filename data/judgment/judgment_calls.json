@@ -1,0 +1,235 @@
+{
+  "purpose": "Judgment calls already present in the Tuesday Dec 8, 2026 working files, turned into bounded questions for Jev.",
+  "rules": [
+    "Jev probabilities are not pick confidence.",
+    "A Jev answer does not change the published ratings.",
+    "Anything the files do not confirm is marked unconfirmed.",
+    "No injury status, line, or stat is added beyond the files."
+  ],
+  "cases": [
+    {
+      "id": "atl-qb-who-starts",
+      "topic": "Whether a quarterback change is real, and who starts",
+      "affects_published_ratings": false,
+      "choice_made": "Week 14 rating uses Andy Dalton. Michael Penix Jr. is out.",
+      "confirmed": [
+        "Penix is out for Week 14 and Dalton is the starter named on the rating card."
+      ],
+      "unconfirmed": [
+        "The backup behind Dalton. The card leaves Daniel Jones and Jack Strand open and does not name either as the starter."
+      ],
+      "evidence": [
+        {
+          "path": "data/published/ratings.json",
+          "contains": "Rating uses Dalton (-2.0 vs avg) instead of Penix (+0.5): -2.5 pts."
+        },
+        {
+          "path": "data/published/ratings.json",
+          "contains": "not confirmed (Stefanski left open elevating Daniel Jones from the practice squad over Jack Strand)"
+        },
+        {
+          "path": "data/published/ratings.json",
+          "contains": "Out (throwing shoulder), ruled out Week 14"
+        }
+      ],
+      "question": {
+        "id": "atl-qb-who-starts",
+        "prompt": "Who is Atlanta's Week 14 starting quarterback?",
+        "candidates": [
+          "Andy Dalton",
+          "Michael Penix Jr.",
+          "Daniel Jones",
+          "Jack Strand",
+          "unconfirmed"
+        ]
+      }
+    },
+    {
+      "id": "atl-qb-swap-value",
+      "topic": "What a confirmed quarterback swap is worth, using stored quarterback values",
+      "affects_published_ratings": false,
+      "choice_made": "The fit table move from Penix +0.5 to Dalton -2.0, which is -2.5 points. The card's 2.5 starter-minus-backup figure is not the fit delta.",
+      "confirmed": [
+        "The rating note states the -2.5 point change from the fit table."
+      ],
+      "unconfirmed": [],
+      "evidence": [
+        {
+          "path": "data/published/ratings.json",
+          "contains": "Rating uses Dalton (-2.0 vs avg) instead of Penix (+0.5): -2.5 pts."
+        },
+        {
+          "path": "data/fixtures/qvals.json",
+          "contains": "\"Michael Penix Jr.\": 0.5"
+        },
+        {
+          "path": "data/fixtures/qvals.json",
+          "contains": "\"Andy Dalton\": -2.0"
+        }
+      ],
+      "question": {
+        "id": "atl-qb-swap-value",
+        "prompt": "Which stored value should the Penix-to-Dalton change use?",
+        "candidates": [
+          "-2.5 (fit table +0.5 to -2.0)",
+          "0",
+          "2.5 (card starter-minus-backup figure, not the fit delta)",
+          "not a number in the table"
+        ]
+      }
+    },
+    {
+      "id": "questionable-qb1",
+      "topic": "Questionable tags rated at the named quarterback",
+      "affects_published_ratings": false,
+      "choice_made": "Washington stays on Jayden Daniels, the Rams stay on Matthew Stafford, and Chicago stays on Caleb Williams.",
+      "confirmed": [
+        "Daniels is questionable and the card says rated at Daniels.",
+        "Stafford is questionable on the player row.",
+        "Williams is questionable on the Chicago team note."
+      ],
+      "unconfirmed": [
+        "A players-list row for Caleb Williams. The team note is present; a separate player row was not in the file."
+      ],
+      "evidence": [
+        {
+          "path": "data/published/ratings.json",
+          "contains": "Rated at Daniels."
+        },
+        {
+          "path": "data/published/ratings.json",
+          "contains": "Jayden Daniels (left ankle) listed Questionable"
+        },
+        {
+          "path": "data/published/ratings.json",
+          "contains": "Matthew Stafford (right shoulder) listed Questionable"
+        },
+        {
+          "path": "data/published/ratings.json",
+          "contains": "Caleb Williams (right middle finger, mallet sprain) listed Questionable"
+        }
+      ],
+      "question": {
+        "id": "questionable-qb1",
+        "prompt": "For a questionable quarterback, who does the rating use until the starter is confirmed out?",
+        "candidates": [
+          "the named QB1",
+          "the backup listed on the card",
+          "leave the team unrated"
+        ]
+      }
+    },
+    {
+      "id": "sewell-non-qb",
+      "topic": "Non-quarterback injury shown as a caveat",
+      "affects_published_ratings": false,
+      "choice_made": "Penei Sewell's 1.0 is not applied. He is the left tackle, not the quarterback.",
+      "confirmed": [
+        "Player row: LT, value 1.0, out (knee).",
+        "Week 14 notes: the value was not applied and is a caveat."
+      ],
+      "unconfirmed": [],
+      "evidence": [
+        {
+          "path": "data/published/ratings.json",
+          "contains": "\"player\": \"Penei Sewell\""
+        },
+        {
+          "path": "data/published/ratings.json",
+          "contains": "\"position\": \"LT\""
+        },
+        {
+          "path": "data/published/ratings.json",
+          "contains": "\"value_pts\": 1.0"
+        },
+        {
+          "path": "data/examples/week14_early_notes.md",
+          "contains": "DET Sewell out (non-QB table 1.0, shown as caveat)"
+        }
+      ],
+      "question": {
+        "id": "sewell-non-qb",
+        "prompt": "Does Penei Sewell's stored 1.0 change Detroit's number?",
+        "candidates": [
+          "do not apply it; show it as a caveat",
+          "apply 1.0",
+          "apply it only if he were the quarterback"
+        ]
+      }
+    },
+    {
+      "id": "matchup-reasons",
+      "topic": "Matchup reasons written beside a lean",
+      "affects_published_ratings": false,
+      "choice_made": "The sentences stay beside the lean. They were not turned into extra points.",
+      "confirmed": [
+        "Trenches: the Dallas lean names a depleted front and Reed, and the Washington lean names the Titans' line.",
+        "Coverage and receivers: the Washington lean names a thin secondary and Tennessee receivers."
+      ],
+      "unconfirmed": [
+        "Scheme. Neither the pick log nor the Week 14 notes use that word or describe a scheme adjustment."
+      ],
+      "evidence": [
+        {
+          "path": "data/published/picks.json",
+          "contains": "the depleted-front rationale no longer applies except for Reed"
+        },
+        {
+          "path": "data/published/picks.json",
+          "contains": "Titans line is broken: LT Dan Moore Jr. and G Chandler Zavala out"
+        },
+        {
+          "path": "data/published/picks.json",
+          "contains": "WSH secondary is thin (CB Robertson out)"
+        }
+      ],
+      "question": {
+        "id": "matchup-reasons",
+        "prompt": "Which of the written matchup sentences should become a point adjustment?",
+        "candidates": [
+          "none; leave them as words beside the lean",
+          "trenches only",
+          "coverage and receivers only",
+          "scheme only"
+        ]
+      }
+    },
+    {
+      "id": "den-home-edge",
+      "topic": "A spread gap that clears 2.5 under only one home-edge choice",
+      "affects_published_ratings": false,
+      "choice_made": "Pass. The Monday Week 14 board was not logged.",
+      "confirmed": [
+        "DEN at NYJ, ESPN 401873112, market DEN -3, spread gap -3.05, gap with a 1.5 home edge -2.13."
+      ],
+      "unconfirmed": [],
+      "evidence": [
+        {
+          "path": "data/examples/den_at_nyj_week14.json",
+          "contains": "\"market\": \"DEN -3\""
+        },
+        {
+          "path": "data/examples/den_at_nyj_week14.json",
+          "contains": "\"spread_gap\": -3.05"
+        },
+        {
+          "path": "data/examples/den_at_nyj_week14.json",
+          "contains": "\"hm_with_15\": -2.13"
+        },
+        {
+          "path": "data/examples/week14_early_notes.md",
+          "contains": "NOT logged, NOT on Page"
+        }
+      ],
+      "question": {
+        "id": "den-home-edge",
+        "prompt": "Which home-edge choice must clear 2.5 points before a spread lean is logged?",
+        "candidates": [
+          "both the fitted base and a 1.5 home edge",
+          "fitted base only",
+          "1.5 home edge only"
+        ]
+      }
+    }
+  ]
+}
