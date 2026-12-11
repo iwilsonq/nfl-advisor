@@ -1,0 +1,45 @@
+{
+ "401873103": {
+  "summary_spread": "DEN -16.5",
+  "summary_total": 36.5,
+  "odds_reads": [
+   {
+    "seen_at": "Sun Dec 6, 2026 8:01 AM PT",
+    "spread": "DEN -17.5",
+    "source": "odds read"
+   }
+  ]
+ },
+ "401873100": {
+  "summary_spread": "CHI -3",
+  "summary_total": 42.5
+ },
+ "401873102": {
+  "summary_spread": "WSH -3.5",
+  "summary_total": 41.5
+ },
+ "401873108": {
+  "summary_spread": "SEA -6.5",
+  "summary_total": 50.5
+ },
+ "401873098": {
+  "summary_spread": "DET -6.5",
+  "summary_total": 54.5
+ },
+ "401873099": {
+  "summary_spread": "GB -6.5",
+  "summary_total": 44.5
+ },
+ "401873095": {
+  "summary_spread": "SF -7",
+  "summary_total": 47.5
+ },
+ "401873096": {
+  "summary_spread": "KC -1.5",
+  "summary_total": 43.5
+ },
+ "401873107": {
+  "summary_spread": "HOU -2.5",
+  "summary_total": 36.5
+ }
+}

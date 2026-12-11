@@ -1,0 +1,69 @@
+{
+ "source": "week14_early/board14.json",
+ "lines_seen_at": "Mon Dec 7 2026 11:05 PM PT (DraftKings via ESPN scoreboard)",
+ "not_logged": true,
+ "row": {
+  "id": "401873112",
+  "game": "DEN at NYJ",
+  "home": "NYJ",
+  "away": "DEN",
+  "kick_pt": "Sun Dec 13 10:00 AM PT",
+  "market": "DEN -3",
+  "market_total": 42.5,
+  "market_home_margin": -3.0,
+  "provider": "Draft Kings",
+  "new": {
+   "home_margin": -6.05,
+   "sit_raw": 1.2,
+   "sit": 1.2,
+   "raw_total": 44.77,
+   "total": 45.14,
+   "spread_gap": -3.05,
+   "total_gap": 2.64,
+   "hm_with_15": -2.13
+  },
+  "items": [
+   [
+    "turf_opposite",
+    "NYJ",
+    "home",
+    0.2,
+    ""
+   ],
+   [
+    "off_bye",
+    "NYJ",
+    "home",
+    0.8,
+    "below-average (-4.9)"
+   ],
+   [
+    "early_mountain",
+    "DEN",
+    "home",
+    0.2,
+    "10:00 AM PT kickoff"
+   ]
+  ],
+  "weather": {
+   "temp_f": 50.3,
+   "precip_mm_h": 0.0,
+   "snow_cm": 0.0,
+   "wind_mph": 8.1,
+   "gust_mph": 15.2,
+   "source": "https://api.open-meteo.com/v1/forecast",
+   "kind": "forecast",
+   "fetched_at": "2026-12-08T07:06:09.301892+00:00"
+  },
+  "pub": {
+   "home_margin": -5.7,
+   "sit_raw": 1.2,
+   "sit": 1.2,
+   "raw_total": 43.9,
+   "total": 44.27,
+   "spread_gap": -2.7,
+   "total_gap": 1.77,
+   "hm_with_15": -1.7
+  }
+ }
+}

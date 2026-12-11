@@ -1,0 +1,35 @@
+{
+  "instructions": "Ask only these questions. Each answer has to be one of the listed candidates. Do not turn the answer into a pick confidence, and do not edit the published ratings from it.",
+  "questions": [
+    {
+      "case_id": "atl-qb-who-starts",
+      "prompt": "Who is Atlanta's Week 14 starting quarterback?",
+      "candidates": ["Andy Dalton", "Michael Penix Jr.", "Daniel Jones", "Jack Strand", "unconfirmed"]
+    },
+    {
+      "case_id": "atl-qb-swap-value",
+      "prompt": "Which stored value should the Penix-to-Dalton change use?",
+      "candidates": ["-2.5 (fit table +0.5 to -2.0)", "0", "2.5 (card starter-minus-backup figure, not the fit delta)", "not a number in the table"]
+    },
+    {
+      "case_id": "questionable-qb1",
+      "prompt": "For a questionable quarterback, who does the rating use until the starter is confirmed out?",
+      "candidates": ["the named QB1", "the backup listed on the card", "leave the team unrated"]
+    },
+    {
+      "case_id": "sewell-non-qb",
+      "prompt": "Does Penei Sewell's stored 1.0 change Detroit's number?",
+      "candidates": ["do not apply it; show it as a caveat", "apply 1.0", "apply it only if he were the quarterback"]
+    },
+    {
+      "case_id": "matchup-reasons",
+      "prompt": "Which of the written matchup sentences should become a point adjustment?",
+      "candidates": ["none; leave them as words beside the lean", "trenches only", "coverage and receivers only", "scheme only"]
+    },
+    {
+      "case_id": "den-home-edge",
+      "prompt": "Which home-edge choice must clear 2.5 points before a spread lean is logged?",
+      "candidates": ["both the fitted base and a 1.5 home edge", "fitted base only", "1.5 home edge only"]
+    }
+  ]
+}

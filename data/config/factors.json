@@ -1,0 +1,531 @@
+{
+ "source": "Photographed book pages p12-p15, transcribed by Ian on Dec 4, 2026. The book states these are 2022-23 values.",
+ "transcription_status": "Verified against Ian's verbatim reading of p12-p15, Dec 4, 2026, 1:06 PM PT.",
+ "units": {
+  "S": {
+   "pts_each": 0.2,
+   "note": "situational (turf, division, conference, schedule, bye, travel, time zone, bounce back, Super Bowl, playoff bye)"
+  },
+  "W": {
+   "pts_each": 0.2,
+   "note": "book heading is (0.20/W), but the cold and rain lines are printed as decimals (0.25, 0.50, ..., 1.75). Treated as points, not W-counts. Unit is ambiguous."
+  },
+  "QB_W": {
+   "pts_each": 0.15,
+   "note": "QB W-factors. Book examples only: Josh Allen and Aaron Rodgers."
+  },
+  "E": {
+   "pts_each": 0.2,
+   "note": "emotional/environment factors"
+  }
+ },
+ "factors": [
+  {
+   "id": "turf_same",
+   "group": "S",
+   "value": 1,
+   "to": "visitor",
+   "rule": "Same turf +1 Visitor"
+  },
+  {
+   "id": "turf_opposite",
+   "group": "S",
+   "value": 1,
+   "to": "home",
+   "rule": "Opposite turf +1 Home"
+  },
+  {
+   "id": "same_division",
+   "group": "S",
+   "value": 1,
+   "to": "visitor",
+   "rule": "Same division +1 Visitor"
+  },
+  {
+   "id": "diff_conference",
+   "group": "S",
+   "value": 1,
+   "to": "home",
+   "rule": "Different conferences +1 Home"
+  },
+  {
+   "id": "home_tnf",
+   "group": "S",
+   "value": 2,
+   "to": "home",
+   "rule": "Home team Thursday night +2 Home. Teams coming off Thursday night 0."
+  },
+  {
+   "id": "home_snf",
+   "group": "S",
+   "value": 4,
+   "to": "home",
+   "rule": "Home team Sunday night +4 Home"
+  },
+  {
+   "id": "home_mnf",
+   "group": "S",
+   "value": 2,
+   "to": "home",
+   "rule": "Home team Monday night +2 Home"
+  },
+  {
+   "id": "home_saturday_night",
+   "group": "S",
+   "value": 0,
+   "to": "home",
+   "rule": "Home team Saturday night 0"
+  },
+  {
+   "id": "off_mnf_home_home",
+   "group": "S",
+   "value": 0,
+   "to": "opponent",
+   "rule": "Home team coming off Monday night and home 0"
+  },
+  {
+   "id": "off_mnf_home_away",
+   "group": "S",
+   "value": 4,
+   "to": "opponent",
+   "rule": "Home team coming off Monday night and away +4 Opponent"
+  },
+  {
+   "id": "off_mnf_away_home",
+   "group": "S",
+   "value": 6,
+   "to": "opponent",
+   "rule": "Away team coming off Monday night and home +6 Opponent"
+  },
+  {
+   "id": "off_mnf_away_away",
+   "group": "S",
+   "value": 8,
+   "to": "opponent",
+   "rule": "Away team coming off Monday night and away +8 Opponent"
+  },
+  {
+   "id": "third_away_in_four",
+   "group": "S",
+   "value": 2,
+   "to": "home",
+   "rule": "3rd away game in four games +2 Home"
+  },
+  {
+   "id": "off_ot_home",
+   "group": "S",
+   "value": 4,
+   "to": "opponent",
+   "rule": "Team coming off a home overtime game +4 Opponent"
+  },
+  {
+   "id": "off_ot_away",
+   "group": "S",
+   "value": 2,
+   "to": "opponent",
+   "rule": "Team coming off an away overtime game +2 Opponent"
+  },
+  {
+   "id": "off_bye",
+   "group": "S",
+   "to": "team",
+   "rule": "Bye tiers from the team's current overall rating. Below-average (< -2): +4, +5 if away. Average (-2 to +4 inclusive): +5, +6 if away. Great (> +4): +7, +8 if away. Applied independently if both teams are off a bye.",
+   "tiers": {
+    "below_average": {
+     "cutoff": "overall < -2",
+     "home": 4,
+     "away": 5
+    },
+    "average": {
+     "cutoff": "-2 <= overall <= +4",
+     "home": 5,
+     "away": 6
+    },
+    "great": {
+     "cutoff": "overall > +4",
+     "home": 7,
+     "away": 8
+    }
+   }
+  },
+  {
+   "id": "playoff_bye",
+   "group": "S",
+   "value": 1,
+   "to": "home",
+   "rule": "Bye in the playoffs +1 Home"
+  },
+  {
+   "id": "sb_winner_first",
+   "group": "S",
+   "value": 4,
+   "to": "team",
+   "rule": "Super Bowl winner, first game of next season +4 Team"
+  },
+  {
+   "id": "sb_winner_first_four",
+   "group": "S",
+   "value": 2,
+   "to": "team",
+   "rule": "Super Bowl winner, games 2-4 of next season +2 Team"
+  },
+  {
+   "id": "sb_loser_first",
+   "group": "S",
+   "value": 4,
+   "to": "opponent",
+   "rule": "Super Bowl loser, first game of next season +4 Opponent"
+  },
+  {
+   "id": "sb_loser_first_four",
+   "group": "S",
+   "value": 2,
+   "to": "opponent",
+   "rule": "Super Bowl loser, games 2-4 of next season +2 Opponent"
+  },
+  {
+   "id": "travel_2000",
+   "group": "S",
+   "value": 1,
+   "to": "home",
+   "rule": "Visitor travels 2000+ miles +1 Home"
+  },
+  {
+   "id": "regional_pairs",
+   "group": "S",
+   "to": "visitor",
+   "rule": "Visitor pairs. Listed pairs take precedence over the Mid-Atlantic/Northeast group.",
+   "pairs": [
+    {
+     "teams": [
+      "TB",
+      "JAX",
+      "MIA"
+     ],
+     "value": 1
+    },
+    {
+     "teams": [
+      "DAL",
+      "HOU"
+     ],
+     "value": 1
+    },
+    {
+     "teams": [
+      "ATL",
+      "CAR"
+     ],
+     "value": 1
+    },
+    {
+     "teams": [
+      "LAR",
+      "LAC"
+     ],
+     "value": 2
+    },
+    {
+     "teams": [
+      "LV",
+      "LAR"
+     ],
+     "value": 1,
+     "label": "LV/LA"
+    },
+    {
+     "teams": [
+      "LV",
+      "LAC"
+     ],
+     "value": 1,
+     "label": "LV/LA"
+    },
+    {
+     "teams": [
+      "IND",
+      "CIN"
+     ],
+     "value": 1
+    },
+    {
+     "teams": [
+      "NYG",
+      "NYJ"
+     ],
+     "value": 2
+    },
+    {
+     "teams": [
+      "BAL",
+      "WSH"
+     ],
+     "value": 2
+    },
+    {
+     "teams": [
+      "CHI",
+      "GB"
+     ],
+     "value": 1
+    },
+    {
+     "teams": [
+      "PHI",
+      "NYG",
+      "NYJ",
+      "WSH",
+      "NE",
+      "BAL",
+      "BUF"
+     ],
+     "value": 1,
+     "note": "any combination except the ones listed separately (NYG/NYJ +2, BAL/WSH +2)"
+    }
+   ]
+  },
+  {
+   "id": "early_west",
+   "group": "S",
+   "value": 2,
+   "to": "opponent",
+   "rule": "10:00 a.m. games (10:00 a.m. PT window): penalize West teams +2 Opponent"
+  },
+  {
+   "id": "early_mountain",
+   "group": "S",
+   "value": 1,
+   "to": "opponent",
+   "rule": "10:00 a.m. games (10:00 a.m. PT window): penalize Mountain teams +1 Opponent"
+  },
+  {
+   "id": "night_east",
+   "group": "S",
+   "value": 6,
+   "to": "opponent",
+   "rule": "Night games: penalize East teams +6 Opponent. Applied when the venue is west of the team's home zone (Time zones heading; otherwise this would cancel home SNF/MNF in the East)."
+  },
+  {
+   "id": "night_central",
+   "group": "S",
+   "value": 3,
+   "to": "opponent",
+   "rule": "Night games: penalize Central teams +3 Opponent, when the venue is west of the team's home zone."
+  },
+  {
+   "id": "night_mountain",
+   "group": "S",
+   "value": 1,
+   "to": "opponent",
+   "rule": "Night games: penalize Mountain teams +1 Opponent, when the venue is west of the team's home zone."
+  },
+  {
+   "id": "second_trip_2tz",
+   "group": "S",
+   "value": 2,
+   "to": "home",
+   "rule": "Team playing a second consecutive game at least 2 time zones away: +2 Home"
+  },
+  {
+   "id": "bounce_19",
+   "group": "S",
+   "value": 2,
+   "to": "team",
+   "rule": "Lost previous game by 19+ points +2 Team (and not 29+)"
+  },
+  {
+   "id": "bounce_29",
+   "group": "S",
+   "value": 4,
+   "to": "team",
+   "rule": "Lost previous game by 29+ points +4 Team"
+  },
+  {
+   "id": "matchup_situations",
+   "group": "S",
+   "value": "variable",
+   "to": null,
+   "rule": "Matchup situations (offensive and defensive matchups, injuries): variable. Not implemented."
+  },
+  {
+   "id": "warm_to_cold",
+   "group": "W",
+   "to": "home",
+   "rule": "Warm team to a cold outdoor environment, all to Home. Step table, temperature at or below the threshold and above the next colder one.",
+   "table": [
+    {
+     "temp_f": 35,
+     "pts": 0.25
+    },
+    {
+     "temp_f": 30,
+     "pts": 0.5
+    },
+    {
+     "temp_f": 25,
+     "pts": 0.75
+    },
+    {
+     "temp_f": 20,
+     "pts": 1.0
+    },
+    {
+     "temp_f": 15,
+     "pts": 1.25
+    },
+    {
+     "temp_f": 10,
+     "pts": 1.75,
+     "or_below": true
+    }
+   ]
+  },
+  {
+   "id": "cold_dome_to_cold",
+   "group": "W",
+   "to": "home",
+   "rule": "Cold dome team to a cold outdoor environment, to Home. 30-20F +0.25, 20-10F +0.50, 10-5F +0.75. Below 5F is not listed; +0.75 is kept.",
+   "table": [
+    {
+     "temp_f_hi": 30,
+     "temp_f_lo": 20,
+     "pts": 0.25
+    },
+    {
+     "temp_f_hi": 20,
+     "temp_f_lo": 10,
+     "pts": 0.5
+    },
+    {
+     "temp_f_hi": 10,
+     "temp_f_lo": 5,
+     "pts": 0.75
+    }
+   ]
+  },
+  {
+   "id": "rain",
+   "group": "W",
+   "value": 0.25,
+   "to": "visitor",
+   "rule": "Rain +0.25 Visitor. Printed as a decimal in the W list; treated as points."
+  },
+  {
+   "id": "hard_rain",
+   "group": "W",
+   "value": 0.75,
+   "to": "visitor",
+   "rule": "Hard rain +0.75 Visitor. Printed as a decimal in the W list; treated as points."
+  },
+  {
+   "id": "snow",
+   "group": "W",
+   "value": "variable",
+   "to": null,
+   "rule": "Snow variable. Recorded for totals only; kept out of spreads."
+  },
+  {
+   "id": "heavy_wind",
+   "group": "W",
+   "value": "variable",
+   "to": null,
+   "rule": "Heavy wind variable. Recorded for totals only; kept out of spreads."
+  },
+  {
+   "id": "qb_w_allen",
+   "group": "QB_W",
+   "value": 1,
+   "rule": "Josh Allen: +1 for hot temperatures and dome games, -1 for cold-weather games. Applied to Allen's team. Hot and cold thresholds are Caitlyn's (not in the book): dome = indoor venue; hot = outdoor 80F or above; cold = outdoor 35F or below."
+  },
+  {
+   "id": "qb_w_rodgers",
+   "group": "QB_W",
+   "value": 1,
+   "rule": "Aaron Rodgers: the opposite of Allen (+1 cold, -1 hot or dome). Not applied after he was released by Pittsburgh on Nov 25, 2026 (not on a 2026 roster)."
+  },
+  {
+   "id": "losing_streak",
+   "group": "E",
+   "value": 1,
+   "to": "team",
+   "rule": "One team has lost two games in a row. Direction is not stated in the book; implemented as +1 E to the team on the streak (guess, flagged)."
+  },
+  {
+   "id": "playoff_stakes",
+   "group": "E",
+   "value": 1,
+   "to": "alive",
+   "rule": "One team has playoff possibilities and the other doesn't. +1 E to the team still alive. A team is out if at least 7 conference teams already have more wins than it can finish with (win-out; 17-game season, 7 playoff spots; tiebreakers ignored)."
+  },
+  {
+   "id": "coaching_moves",
+   "group": "E",
+   "value": null,
+   "rule": "Coaching movements. Not implemented (subjective)."
+  },
+  {
+   "id": "player_moves",
+   "group": "E",
+   "value": null,
+   "rule": "Player movements. Not implemented (subjective)."
+  },
+  {
+   "id": "game_importance",
+   "group": "E",
+   "value": null,
+   "rule": "The importance of the game. Not implemented (subjective)."
+  },
+  {
+   "id": "results_history",
+   "group": "E",
+   "value": null,
+   "rule": "Results history. Not implemented (subjective)."
+  }
+ ],
+ "implementation_thresholds": {
+  "night_game": "kickoff at or after 8:00 PM ET (or 7:55 PM ET for 8:15-window starts)",
+  "early_game": "10:00 a.m. games means the 10:00 a.m. PT window (9:55-10:30 a.m. PT), i.e. the 1:00 p.m. ET slate",
+  "rain": "mean precipitation >= 0.5 mm/h over kickoff hour + 2 hours (Caitlyn's threshold; book gives no cutoff)",
+  "hard_rain": "mean precipitation >= 2.5 mm/h (Caitlyn's threshold; book gives no cutoff)",
+  "cold": "temperature at kickoff hour, Open-Meteo",
+  "warm_to_cold_steps": "at or below 35/30/25/20/15/10 F, using the coldest matching threshold",
+  "qb_w_hot_f": 80,
+  "qb_w_cold_f": 35,
+  "bye_cutoffs": {
+   "below_average": "overall < -2",
+   "average": "-2 to +4 inclusive",
+   "great": "overall > +4"
+  },
+  "warm_teams": [
+   "MIA",
+   "TB",
+   "JAX",
+   "HOU",
+   "NO",
+   "ATL",
+   "LAR",
+   "LAC",
+   "SF",
+   "ARI",
+   "LV",
+   "DAL"
+  ],
+  "cold_dome_teams": [
+   "DET",
+   "MIN",
+   "IND"
+  ],
+  "indoor": "ESPN venue 'indoor' flag; SoFi Stadium treated as covered for weather (translucent roof)",
+  "super_bowl_2025": {
+   "winner": "SEA",
+   "loser": "NE",
+   "game": "Super Bowl LX, Feb 8, 2026, Seahawks 29-13 Patriots"
+  },
+  "season_length": 17
+ },
+ "implementation": {
+  "situational_cap": 3.0,
+  "situational_cap_adopted": "Sun Dec 6, 2026 9:08 PM PT",
+  "note": "Cap applies to the signed home-pts sum after all items are added, not to individual factors. Raised from ±1.5 to ±3.0 after the Dec 6 walk-forward backtest (neutral on MAE; only 21 of 160 test games had |sum| > 1.5). Applied by adopted.cap_sit / situational.cap_home_pts, not inside game_factors (which still returns the uncapped sum)."
+ }
+}

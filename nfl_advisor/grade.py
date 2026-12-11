@@ -1,0 +1,206 @@
+"""Grade the pick log from finals and closing lines. Ian's bets stay separate."""
+
+from __future__ import annotations
+
+import re
+
+from nfl_advisor.errors import OpsError
+
+SPREAD_RE = re.compile(r"([A-Z]{2,3})\s*([+-])\s*(\d+(?:\.\d+)?)")
+TOTAL_RE = re.compile(r"(Over|Under)\s+(\d+(?:\.\d+)?)", re.I)
+TEAM_RE = re.compile(r"\b([A-Z]{2,3})\b")
+
+
+def _signed(line, team, home, away):
+    """Points the bet team is getting. Plus is a dog price, minus is a favorite price."""
+    match = SPREAD_RE.search(line or "")
+    if not match:
+        raise OpsError(f"no spread in {line!r}")
+    abbr, sign, number = match.group(1), match.group(2), float(match.group(3))
+    signed_for_abbr = number if sign == "+" else -number
+    if abbr == team:
+        return signed_for_abbr
+    if abbr in (home, away):
+        return -signed_for_abbr
+    raise OpsError(f"spread {line!r} does not name {home} or {away}")
+
+
+def _team_margin(final, team):
+    if team == final["home"]:
+        return final["hs"] - final["as"]
+    if team == final["away"]:
+        return final["as"] - final["hs"]
+    raise OpsError(f"{team} is not in {final['away']} at {final['home']}")
+
+
+def _result_word(margin):
+    if margin > 0:
+        return "W"
+    if margin < 0:
+        return "L"
+    return "P"
+
+
+def _spread_numbers(text):
+    found = []
+    for match in SPREAD_RE.finditer(text or ""):
+        found.append((match.group(1), float(match.group(3))))
+    return found
+
+
+def close_mismatch(close):
+    """An odds read that disagrees with the summary close is a mismatch, not a silent choice."""
+    if not close:
+        return None
+    summary = close.get("summary_spread")
+    reads = close.get("odds_reads") or []
+    if not summary or not reads:
+        return None
+    summary_nums = {round(pts, 2) for _fav, pts in _spread_numbers(summary)}
+    disagreements = []
+    for read in reads:
+        read_nums = {round(pts, 2) for _fav, pts in _spread_numbers(read.get("spread") or "")}
+        if read_nums and summary_nums and read_nums != summary_nums:
+            disagreements.append(read)
+    if not disagreements:
+        return None
+    return {
+        "summary_spread": summary,
+        "odds_reads": disagreements,
+        "note": "summary close and an odds read disagree; closing-line value is not chosen",
+    }
+
+
+def grade_pick(pick, final, close, record):
+    kind = pick.get("type")
+    if kind == "spread":
+        side = pick.get("side") or pick.get("bet")
+        if not side:
+            raise OpsError(f"spread pick has no side: {pick.get('game')}")
+        match = SPREAD_RE.search(side)
+        if not match:
+            raise OpsError(f"cannot read spread side {side!r}")
+        team = match.group(1)
+        logged = _signed(side, team, final["home"], final["away"])
+        cover = _team_margin(final, team) + logged
+        mismatch = close_mismatch(close)
+        clv = None
+        closing = None
+        if close and close.get("summary_spread") and mismatch is None:
+            closing_signed = _signed(close["summary_spread"], team, final["home"], final["away"])
+            clv = round(logged - closing_signed, 2)
+            closing = close["summary_spread"]
+        elif close and close.get("summary_spread"):
+            closing = close["summary_spread"]
+        return {
+            "espn_event_id": pick.get("espn_event_id"),
+            "game": pick.get("game"),
+            "record": record,
+            "type": "spread",
+            "side": side,
+            "result": _result_word(cover),
+            "margin_vs_line": round(cover, 2),
+            "final_score": f"{final['home']} {final['hs']}, {final['away']} {final['as']}",
+            "close": closing,
+            "clv_pts": clv,
+            "close_mismatch": mismatch,
+        }
+    if kind == "total":
+        match = TOTAL_RE.search(pick["side"])
+        if not match:
+            raise OpsError(f"cannot read total side {pick['side']!r}")
+        side_name = match.group(1).lower()
+        logged = float(match.group(2))
+        actual = final["hs"] + final["as"]
+        if side_name == "over":
+            margin = actual - logged
+        else:
+            margin = logged - actual
+        clv = None
+        closing = None
+        if close and close.get("summary_total") is not None:
+            closing = float(close["summary_total"])
+            # Sign matches the published Week 13 log: an Under whose close is
+            # higher than the logged number is recorded as positive CLV.
+            clv = round((closing - logged) if side_name == "under" else (logged - closing), 2)
+        return {
+            "espn_event_id": pick.get("espn_event_id"),
+            "game": pick.get("game"),
+            "record": record,
+            "type": "total",
+            "side": pick["side"],
+            "result": _result_word(margin),
+            "margin_vs_line": round(margin, 2),
+            "final_score": f"total {actual}",
+            "close": closing,
+            "clv_pts": clv,
+            "close_mismatch": None,
+        }
+    if kind == "moneyline":
+        match = TEAM_RE.search(pick.get("bet") or pick.get("side") or "")
+        if not match:
+            raise OpsError(f"cannot read moneyline {pick!r}")
+        team = match.group(1)
+        margin = _team_margin(final, team)
+        return {
+            "espn_event_id": pick.get("espn_event_id"),
+            "game": pick.get("game"),
+            "record": record,
+            "type": "moneyline",
+            "side": pick.get("bet") or pick.get("side"),
+            "result": _result_word(margin),
+            "margin_vs_line": round(margin, 2),
+            "final_score": f"{final['home']} {final['hs']}, {final['away']} {final['as']}",
+            "close": (close or {}).get("summary_spread"),
+            "clv_pts": None,
+            "close_mismatch": None,
+            "note": "no moneyline price was supplied, so closing-line value is empty",
+        }
+    raise OpsError(f"unknown pick type {kind!r}")
+
+
+def _tally(rows, kind):
+    record = {"w": 0, "l": 0, "p": 0}
+    for row in rows:
+        if row["type"] != kind:
+            continue
+        record[{"W": "w", "L": "l", "P": "p"}[row["result"]]] += 1
+    return record
+
+
+def grade_log(picks_doc, finals, closes):
+    finals = {str(k): v for k, v in finals.items()}
+    closes = {str(k): v for k, v in (closes or {}).items()}
+    model_rows = []
+    ian_rows = []
+    for pick in picks_doc.get("picks") or []:
+        if pick.get("in_model_record") is False:
+            bucket = ian_rows
+            record = "ian"
+        else:
+            bucket = model_rows
+            record = "model"
+        gid = str(pick["espn_event_id"])
+        if gid not in finals:
+            raise OpsError(f"no final for {gid}")
+        bucket.append(grade_pick(pick, finals[gid], closes.get(gid), record))
+    for bet in picks_doc.get("ian_own_bets") or []:
+        gid = str(bet["espn_event_id"])
+        if gid not in finals:
+            raise OpsError(f"no final for Ian bet {gid}")
+        ian_rows.append(grade_pick(bet, finals[gid], closes.get(gid), "ian"))
+    mismatches = [row for row in model_rows + ian_rows if row.get("close_mismatch")]
+    return {
+        "model_record": {
+            "ats": _tally(model_rows, "spread"),
+            "totals": _tally(model_rows, "total"),
+        },
+        "ian_record": {
+            "w": sum(1 for row in ian_rows if row["result"] == "W"),
+            "l": sum(1 for row in ian_rows if row["result"] == "L"),
+            "p": sum(1 for row in ian_rows if row["result"] == "P"),
+        },
+        "model_picks": model_rows,
+        "ian_own_bets": ian_rows,
+        "close_mismatches": mismatches,
+    }
