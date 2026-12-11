@@ -5,11 +5,14 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import time
 from pathlib import Path
 
 from nfl_advisor.alerts import compare_late
 from nfl_advisor.board import build_board, load_lines
 from nfl_advisor.errors import OpsError
+from nfl_advisor.fetch import run_fetch
+from nfl_advisor.http_client import Client
 from nfl_advisor.games import load_box, load_completed_games, read_json
 from nfl_advisor.grade import grade_log
 from nfl_advisor.logging_ops import promote_draft, save_draft
@@ -53,7 +56,7 @@ def _cmd_board(args):
     caveats = read_json(args.injuries).get("caveats") if args.injuries else None
     board = build_board(
         ratings, lines, qvals=qvals, seen_at=args.seen_at, qb_changes=changes, caveats=caveats,
-        data_dir=None if args.data_dir == "" else args.data_dir,
+        data_dir=None if args.data_dir == "" else args.data_dir, week=args.week,
     )
     board["week"] = args.week
     _dump(board, args.out)
@@ -85,6 +88,19 @@ def _cmd_promote(args):
     picks = read_json(args.picks)
     updated, marked, added = promote_draft(draft, picks, now=args.now, logged_at=args.logged_at)
     _dump({"picks": updated, "draft": marked, "added": added}, args.out)
+    return 0
+
+
+def _cmd_fetch(args):
+    client = Client(timeout=args.timeout, attempts=args.attempts, polite_delay=0.25, sleep=time.sleep)
+    manifest = run_fetch(
+        args.week, args.out_dir, season=args.season, purpose=args.purpose,
+        venues_path=args.venues, games_path=args.games, schedule_path=args.schedule,
+        box_path=args.box, client=client, now=args.now, season_type=args.season_type,
+    )
+    for warning in manifest.get("warnings") or []:
+        print(warning, file=sys.stderr)
+    _dump(manifest, args.out)
     return 0
 
 
@@ -151,6 +167,23 @@ def build_parser():
     promote.add_argument("--logged-at", default=None)
     promote.add_argument("--out")
     promote.set_defaults(func=_cmd_promote)
+
+    fetch = sub.add_parser("fetch", help="Fetch lines, results, weather, and injuries for one week.")
+    fetch.add_argument("--week", type=int, required=True)
+    fetch.add_argument("--for", dest="purpose", required=True, choices=["board", "results", "all"],
+                       help="board: lines, weather, injuries. results: finals, closes, games, boxes. all: both.")
+    fetch.add_argument("--out-dir", required=True, help="Season-data directory. Paths inside it are fixed.")
+    fetch.add_argument("--season", type=int, default=2026)
+    fetch.add_argument("--season-type", type=int, default=2)
+    fetch.add_argument("--venues", default=str(ROOT / "venues.json"))
+    fetch.add_argument("--games", default=None, help="Existing rerate games file to update by id. results/all only.")
+    fetch.add_argument("--schedule", default=None, help="Existing rerate schedule file to update by id.")
+    fetch.add_argument("--box", default=None, help="Existing passing-box file to update by id.")
+    fetch.add_argument("--now", default=None, help="ISO timestamp. Defaults to the current time.")
+    fetch.add_argument("--timeout", type=float, default=20)
+    fetch.add_argument("--attempts", type=int, default=3)
+    fetch.add_argument("--out", help="Also write the manifest JSON here. The files always go to --out-dir.")
+    fetch.set_defaults(func=_cmd_fetch)
 
     alert = sub.add_parser("late-alert", help="Flag implied-number moves of 1.0 point or more.")
     alert.add_argument("--board", required=True)

@@ -216,6 +216,58 @@ def test_draft_does_not_log_and_promote_respects_kickoff_and_the_monday_board():
     assert len(picks["picks"]) == 6
 
 
+def test_promote_spread_side_has_the_line_and_grades():
+    """A bare team side ('DET') is not a line grade can read. Week comes from the board."""
+    picks = {"picks": []}
+    board = {
+        "week": 14,
+        "lines_seen_at": "Mon Dec 7, 2026 11:05 PM PT",
+        "games": [
+            {
+                "id": "401873117",
+                "game": "TEN at DET",
+                "home": "DET",
+                "away": "TEN",
+                "kickoff": "2026-12-13T18:00:00Z",
+                "market": "DET -8.5",
+                "market_total": 55.5,
+                "decision": {"spread": "home", "total": "pass"},
+            },
+            {
+                "id": "401873116",
+                "game": "TB at BAL",
+                "home": "BAL",
+                "away": "TB",
+                "kickoff": "2026-12-13T18:00:00Z",
+                "market": "BAL -2.5",
+                "market_total": 43.5,
+                "decision": {"spread": "away", "total": "under"},
+            },
+        ],
+    }
+    draft = save_draft(board)
+    assert draft["week"] == 14
+    assert "week" not in board["games"][0]
+    updated, _marked, added = promote_draft(draft, picks, now="2026-12-08T12:00:00-08:00")
+    spreads = {row["espn_event_id"]: row for row in added if row["type"] == "spread"}
+    totals = [row for row in added if row["type"] == "total"]
+    assert spreads["401873117"]["side"] == "DET -8.5"
+    assert spreads["401873117"]["week"] == 14
+    assert spreads["401873116"]["side"] == "TB +2.5"
+    assert spreads["401873116"]["week"] == 14
+    assert totals[0]["side"] == "Under 43.5"
+    assert totals[0]["week"] == 14
+    finals = {
+        "401873117": {"home": "DET", "away": "TEN", "hs": 31, "as": 17},
+        "401873116": {"home": "BAL", "away": "TB", "hs": 20, "as": 24},
+    }
+    graded = grade_log(updated, finals, {})
+    results = {row["side"]: row["result"] for row in graded["model_picks"]}
+    assert results["DET -8.5"] == "W"
+    assert results["TB +2.5"] == "W"
+    assert results["Under 43.5"] == "L"
+
+
 def test_late_alert_is_silent_until_a_point_moves():
     qvals = qb_table(load(FIX / "qvals.json"))
     board = {"games": [{

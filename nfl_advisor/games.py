@@ -47,7 +47,7 @@ def game_from_summary(summary, gid, week):
         "as_": int(away["score"]),
         "neutral": bool(comp.get("neutralSite")),
         "id": str(gid),
-        "ot": False,
+        "ot": "OT" in ((comp.get("status") or {}).get("type", {}).get("detail") or ""),
     }
 
 
@@ -131,9 +131,12 @@ def load_box(box_path, summaries_dir=None):
     if box_path:
         raw = read_json(box_path)
         for gid, teams in raw.items():
+            if not isinstance(teams, dict):
+                continue
             box[str(gid)] = {
                 abbr: [list(pair) for pair in passers]
                 for abbr, passers in teams.items()
+                if not str(abbr).startswith("_") and isinstance(passers, list)
             }
     if summaries_dir:
         for path in sorted(Path(summaries_dir).glob("*.json")):
