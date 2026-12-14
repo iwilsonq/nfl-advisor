@@ -5,14 +5,44 @@ Shared commands for the weekly NFL ratings operation. The adopted December 6, 20
 The published Tuesday, December 8, 2026 re-rate is in `data/published/`. It is 193 completed games through Monday DAL at SEA (ESPN 401873108, SEA 36, DAL 10), base home 0.575, and a totals shade of -0.37 through week 13.
 
 ```bash
-python -m nfl_advisor rerate --out ratings_out.json
-python -m nfl_advisor board --week 14 --lines lines.json --out board.json
-python -m nfl_advisor grade --finals data/fixtures/finals.json --closes data/fixtures/week13_closes.json
+python -m nfl_advisor fetch --week 15 --for board --out-dir /path/season-data
+python -m nfl_advisor fetch --week 14 --for results --out-dir /path/season-data \
+  --games /path/season-data/games.json --schedule /path/season-data/schedule.json \
+  --box /path/season-data/box_pass.json
+python -m nfl_advisor rerate --games /path/season-data/games.json \
+  --schedule /path/season-data/schedule.json --box /path/season-data/box_pass.json --out ratings_out.json
+python -m nfl_advisor board --week 15 --lines /path/season-data/lines/week15.json --data-dir /path/season-data
+python -m nfl_advisor grade --finals /path/season-data/finals/week14.json --closes /path/season-data/closes/week14.json
 python -m nfl_advisor sync-check
 python -m nfl_advisor draft --board board.json --out draft.json
 python -m nfl_advisor promote --draft draft.json --now 2026-12-08T12:00:00-08:00 --out promoted.json
 python -m nfl_advisor late-alert --board board.json --updates updates.json
 ```
+
+`fetch` writes the inputs those commands already read. `--out-dir` is the season-data directory (it can live outside the repo). `--for board` is the pre-slate pull: lines, kickoff-hour weather, and the raw injury list. `--for results` is the Tuesday pull: finals, closes, and the games, schedule, and passing boxes `rerate` reads. `--for all` writes both. Re-running replaces the same week instead of appending. `fetch` never writes `ratings.json` or `picks.json`, and it does not apply injuries.
+
+Pregame lines come from one VegasInsider page, `https://www.vegasinsider.com/nfl/odds/las-vegas/` (no query string). Spread, total, and moneyline are three tables on that page. The books read from that page are bet365, BetMGM, DraftKings, Caesars, FanDuel, Hard Rock, Fanatics, and Kalshi, plus an Open column and a Consensus column. The board line is the median spread and the median total across the eight book columns. Open and Consensus are stored and are not in the median. Kalshi is in the median, so one wild number does not set the line. Each game keeps every book's spread, total, and price, the rotation numbers, `fetched_at`, and the source URL.
+
+A game that has started or ended is marked not pregame. Those VegasInsider columns are kept in the file and are not used as a pregame line or as a close. The close, and the board line for that game, is the ESPN summary pickcenter. If the VegasInsider HTML cannot be parsed, `fetch` says so, falls back to that pickcenter, and records the fallback. When the ESPN scoreboard odds feed and the summary pickcenter differ (Week 13 DEN -17.5 against DEN -16.5), both numbers are written and `grade` reports the mismatch instead of inventing a closing-line value.
+
+ESPN scoreboard and summary need a browser User-Agent. Summary also supplies the final, the passing box, the open and close, and the injury list. Outdoor weather is the NWS hourly forecast at the kickoff hour (`api.weather.gov` points, then `forecastHourly`). Open-Meteo is requested for the same hour; a 429 is recorded and the cache is filled from NWS only. The cache is `weather/<espn id>.json`, which is the file `board` already reads. Raw response text is kept under `raw/`.
+
+Files under `--out-dir`:
+
+| Path | Command |
+| --- | --- |
+| `lines/weekN.json` | `board --lines` (`seen_at`, `source`, `games`) |
+| `finals/weekN.json` | `grade --finals` |
+| `closes/weekN.json` | `grade --closes` |
+| `games/weekN.json` | `rerate --games` |
+| `schedule/weekN.json` | `rerate --schedule` |
+| `box/weekN.json` | `rerate --box` |
+| `injuries/weekN.json` | raw ESPN injuries, not a ratings input |
+| `weather/<id>.json` | situational weather cache |
+| `wkN.json` | the ESPN scoreboard for that week |
+| `manifest/weekN.json` | what was written, including disagreements |
+
+`promote` writes a spread side as the team and the line (`DET -8.5`, `TB +2.5`), which is the form `grade` reads, and it sets the week from the board.
 
 `board` reads only the lines file you pass. An undated scoreboard snapshot needs `--seen-at`. Spread leans need 2.5 points on the fitted base and still 2.5 if that base is replaced by 1.5. Totals need 3 points after the shade. `draft` does not write the pick log. `promote` writes leans only before kickoff and refuses a draft marked not for the log. The Monday, December 7 Week 14 early board stays unlogged.
 

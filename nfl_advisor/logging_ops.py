@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 
+from nfl_advisor.board import LINE_RE
 from nfl_advisor.errors import OpsError
 
 
@@ -27,6 +28,39 @@ def _now(value):
     return moment
 
 
+def _points(number):
+    """'8.5' and '3', the way the pick log writes a line."""
+    value = round(float(number), 2)
+    if value == int(value):
+        return str(int(value))
+    return f"{value:.2f}".rstrip("0").rstrip(".")
+
+
+def spread_side(game):
+    """Team plus the signed line grade already reads, such as 'DET -8.5' or 'TB +2.5'."""
+    market = game.get("market")
+    if market is None or str(market).strip() == "":
+        raise OpsError(f"spread lean for {game.get('game') or game.get('id')} has no market line")
+    decision = (game.get("decision") or {}).get("spread")
+    if decision == "home":
+        team = game["home"]
+    elif decision == "away":
+        team = game["away"]
+    else:
+        raise OpsError(f"spread lean for {game.get('game')} is not home or away")
+    raw = str(market).strip()
+    if raw.upper() == "EVEN":
+        return f"{team} +0"
+    match = LINE_RE.match(raw)
+    if not match or match.group(2) != "-":
+        raise OpsError(f"cannot read market line {market!r} for {game.get('game')}")
+    favorite, number = match.group(1), float(match.group(3))
+    points = _points(number)
+    if team == favorite:
+        return f"{team} -{points}"
+    return f"{team} +{points}"
+
+
 def save_draft(board, created_at=None, not_for_log=False, reason=None):
     """Save a board as a draft. This does not touch the pick log."""
     return {
@@ -35,8 +69,18 @@ def save_draft(board, created_at=None, not_for_log=False, reason=None):
         "reason": reason or board.get("reason"),
         "created_at": created_at or board.get("built_at"),
         "lines_seen_at": board.get("lines_seen_at"),
+        "week": board.get("week"),
         "games": board.get("games") or [],
     }
+
+
+def _week(draft, game):
+    week = game.get("week")
+    if week is None:
+        week = draft.get("week")
+    if week is None:
+        raise OpsError(f"{game.get('game') or game.get('id')} has no week, so it cannot be promoted")
+    return int(week)
 
 
 def _lean_rows(draft):
@@ -45,13 +89,12 @@ def _lean_rows(draft):
         decision = game.get("decision") or {}
         kick = game.get("kickoff")
         if decision.get("spread") in ("home", "away"):
-            team = game["home"] if decision["spread"] == "home" else game["away"]
             leans.append({
                 "espn_event_id": game["id"],
                 "game": game["game"],
-                "week": game.get("week"),
+                "week": _week(draft, game),
                 "type": "spread",
-                "side": team,
+                "side": spread_side(game),
                 "market_line": game.get("market"),
                 "implied_home_margin": game.get("implied_home_margin"),
                 "gap_pts": game.get("spread_gap"),
@@ -63,7 +106,7 @@ def _lean_rows(draft):
             leans.append({
                 "espn_event_id": game["id"],
                 "game": game["game"],
-                "week": game.get("week"),
+                "week": _week(draft, game),
                 "type": "total",
                 "side": f"{decision['total'].title()} {game.get('market_total')}",
                 "market_line": game.get("market_total"),

@@ -1,0 +1,383 @@
+{
+ "header": {
+  "id": "401873109",
+  "week": 14,
+  "season": {
+   "year": 2026,
+   "current": true,
+   "type": 2
+  },
+  "competitions": [
+   {
+    "date": "2026-12-11T01:15Z",
+    "neutralSite": false,
+    "status": {
+     "type": {
+      "id": "3",
+      "name": "STATUS_FINAL",
+      "state": "post",
+      "completed": true,
+      "description": "Final",
+      "detail": "Final",
+      "shortDetail": "Final"
+     },
+     "isTBDFlex": false
+    },
+    "competitors": [
+     {
+      "homeAway": "home",
+      "score": "9",
+      "team": {
+       "abbreviation": "NE",
+       "displayName": "New England Patriots"
+      }
+     },
+     {
+      "homeAway": "away",
+      "score": "10",
+      "team": {
+       "abbreviation": "MIN",
+       "displayName": "Minnesota Vikings"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "pickcenter": [
+  {
+   "provider": {
+    "id": "100",
+    "name": "DraftKings",
+    "priority": 1,
+    "logos": [
+     {
+      "href": "https://a.espncdn.com/i/betting/Draftkings_Light.svg",
+      "rel": [
+       "light"
+      ]
+     },
+     {
+      "href": "https://a.espncdn.com/i/betting/Draftkings_Dark.svg",
+      "rel": [
+       "dark"
+      ]
+     }
+    ]
+   },
+   "details": "MIN -4.5",
+   "overUnder": 39.5,
+   "spread": 4.5,
+   "overOdds": -110.0,
+   "underOdds": -109.0,
+   "awayTeamOdds": {
+    "favorite": true,
+    "underdog": false,
+    "moneyLine": -232,
+    "spreadOdds": -115.0,
+    "team": {
+     "$ref": "http://sports.core.api.espn.pvt/v2/sports/football/leagues/nfl/seasons/2026/teams/16?lang=en&region=us"
+    },
+    "teamId": "16",
+    "favoriteAtOpen": false
+   },
+   "homeTeamOdds": {
+    "favorite": false,
+    "underdog": true,
+    "moneyLine": 193,
+    "spreadOdds": -104.0,
+    "team": {
+     "$ref": "http://sports.core.api.espn.pvt/v2/sports/football/leagues/nfl/seasons/2026/teams/17?lang=en&region=us"
+    },
+    "teamId": "17",
+    "favoriteAtOpen": true
+   },
+   "pointSpread": {
+    "displayName": "Spread",
+    "shortDisplayName": "Spread",
+    "home": {
+     "close": {
+      "line": "+4.5",
+      "odds": "-104"
+     },
+     "open": {
+      "line": "-4.5",
+      "odds": "-110"
+     }
+    },
+    "away": {
+     "close": {
+      "line": "-4.5",
+      "odds": "-115"
+     },
+     "open": {
+      "line": "+4.5",
+      "odds": "-110"
+     }
+    }
+   },
+   "total": {
+    "displayName": "Total",
+    "shortDisplayName": "Total",
+    "over": {
+     "close": {
+      "line": "o39.5",
+      "odds": "-110"
+     },
+     "open": {
+      "line": "o43.5",
+      "odds": "-110"
+     }
+    },
+    "under": {
+     "close": {
+      "line": "u39.5",
+      "odds": "-109"
+     },
+     "open": {
+      "line": "u43.5",
+      "odds": "-110"
+     }
+    }
+   }
+  }
+ ],
+ "boxscore": {
+  "players": [
+   {
+    "team": {
+     "abbreviation": "MIN"
+    },
+    "statistics": [
+     {
+      "name": "passing",
+      "athletes": [
+       {
+        "athlete": {
+         "displayName": "Kirk Cousins"
+        },
+        "stats": [
+         "24/38",
+         "266",
+         "7.0",
+         "0",
+         "2",
+         "2-14",
+         "20.0",
+         "62.0"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "team": {
+     "abbreviation": "NE"
+    },
+    "statistics": [
+     {
+      "name": "passing",
+      "athletes": [
+       {
+        "athlete": {
+         "displayName": "Tommy DeVito"
+        },
+        "stats": [
+         "16/33",
+         "163",
+         "4.9",
+         "0",
+         "2",
+         "3-24",
+         "35.2",
+         "37.8"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "injuries": [
+  {
+   "team": {
+    "abbreviation": "NE",
+    "displayName": "New England Patriots"
+   },
+   "injuries": [
+    {
+     "status": "Questionable",
+     "date": "2026-12-11T04:53Z",
+     "athlete": {
+      "displayName": "Marcus Jones",
+      "id": "4241720"
+     },
+     "type": {
+      "id": "2",
+      "name": "INJURY_STATUS_QUESTIONABLE",
+      "description": "questionable",
+      "abbreviation": "Q"
+     },
+     "details": {
+      "fantasyStatus": {
+       "description": "QUESTIONABLE",
+       "abbreviation": "QUESTIONABLE",
+       "displayDescription": "Questionable"
+      },
+      "type": "Chest",
+      "location": "Torso",
+      "detail": "Not Specified",
+      "side": "Not Specified",
+      "returnDate": "2026-12-21"
+     }
+    },
+    {
+     "status": "Questionable",
+     "date": "2026-12-11T03:18Z",
+     "athlete": {
+      "displayName": "Caleb Lomu",
+      "id": "4921438"
+     },
+     "type": {
+      "id": "2",
+      "name": "INJURY_STATUS_QUESTIONABLE",
+      "description": "questionable",
+      "abbreviation": "Q"
+     },
+     "details": {
+      "fantasyStatus": {
+       "description": "QUESTIONABLE",
+       "abbreviation": "QUESTIONABLE",
+       "displayDescription": "Questionable"
+      },
+      "type": "Knee",
+      "location": "Leg",
+      "detail": "Not Specified",
+      "side": "Not Specified",
+      "returnDate": "2026-12-21"
+     }
+    },
+    {
+     "status": "Injured Reserve",
+     "date": "2026-12-11T00:16Z",
+     "athlete": {
+      "displayName": "TreVeyon Henderson",
+      "id": "4432710"
+     },
+     "type": {
+      "id": "5",
+      "name": "INJURY_STATUS_IR",
+      "description": "Injured Reserve",
+      "abbreviation": "IR"
+     },
+     "details": {
+      "fantasyStatus": {
+       "description": "IR",
+       "abbreviation": "IR",
+       "displayDescription": "IR"
+      },
+      "type": "Illness",
+      "location": "Other",
+      "detail": "Not Specified",
+      "side": "Not Specified",
+      "returnDate": "2026-12-21"
+     }
+    }
+   ]
+  },
+  {
+   "team": {
+    "abbreviation": "MIN",
+    "displayName": "Minnesota Vikings"
+   },
+   "injuries": [
+    {
+     "status": "Doubtful",
+     "date": "2026-12-11T18:09Z",
+     "athlete": {
+      "displayName": "Gavin Bartholomew",
+      "id": "4708049"
+     },
+     "type": {
+      "id": "3",
+      "name": "INJURY_STATUS_DOUBTFUL",
+      "description": "doubtful",
+      "abbreviation": "D"
+     },
+     "details": {
+      "fantasyStatus": {
+       "description": "DOUBTFUL",
+       "abbreviation": "DOUBTFUL",
+       "displayDescription": "Doubtful"
+      },
+      "type": "Knee",
+      "location": "Leg",
+      "detail": "Not Specified",
+      "side": "Not Specified",
+      "returnDate": "2026-12-20"
+     }
+    },
+    {
+     "status": "Out",
+     "date": "2026-12-11T00:35Z",
+     "athlete": {
+      "displayName": "Carson Wentz",
+      "id": "2573079"
+     },
+     "type": {
+      "id": "4",
+      "name": "INJURY_STATUS_OUT",
+      "description": "out",
+      "abbreviation": "O"
+     },
+     "details": {
+      "fantasyStatus": {
+       "description": "INACTIVE",
+       "abbreviation": "INACTIVE",
+       "displayDescription": "Inactive"
+      },
+      "type": "Coach's Decision",
+      "location": "Other",
+      "detail": "Not Specified",
+      "side": "Not Specified",
+      "returnDate": "2026-12-20"
+     }
+    },
+    {
+     "status": "Out",
+     "date": "2026-12-10T23:48Z",
+     "athlete": {
+      "displayName": "Myles Price",
+      "id": "4430656"
+     },
+     "type": {
+      "id": "4",
+      "name": "INJURY_STATUS_OUT",
+      "description": "out",
+      "abbreviation": "O"
+     },
+     "details": {
+      "fantasyStatus": {
+       "description": "INACTIVE",
+       "abbreviation": "INACTIVE",
+       "displayDescription": "Inactive"
+      },
+      "type": "Groin",
+      "location": "Groin",
+      "detail": "Not Specified",
+      "side": "Not Specified",
+      "returnDate": "2026-12-20"
+     }
+    }
+   ]
+  }
+ ],
+ "gameInfo": {
+  "venue": {
+   "id": "3738",
+   "fullName": "Gillette Stadium"
+  }
+ }
+}

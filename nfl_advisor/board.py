@@ -181,7 +181,7 @@ def _attach_situational(games, data_dir, ratings):
 
 
 def build_board(ratings, lines_document, qvals=None, seen_at=None, qb_changes=None, caveats=None,
-                spread_bar=SPREAD_BAR, total_bar=TOTAL_BAR, data_dir=None):
+                spread_bar=SPREAD_BAR, total_bar=TOTAL_BAR, data_dir=None, week=None):
     if "base_home" not in ratings or "totals_shade" not in ratings:
         raise OpsError("ratings file has no base_home or totals shade")
     base = float(ratings["base_home"])
@@ -233,11 +233,13 @@ def build_board(ratings, lines_document, qvals=None, seen_at=None, qb_changes=No
         decision = lean_decision(spread_gap, alt if alt is not None else spread_gap, total_gap, spread_bar, total_bar)
         if spread_gap is None:
             decision["spread"] = "pass"
+        row_week = game.get("week", week)
         rows.append({
             "id": str(game["id"]),
             "game": f"{away} at {home}",
             "home": home,
             "away": away,
+            "week": None if row_week is None else int(row_week),
             "kickoff": game.get("kickoff"),
             "neutral": bool(game.get("neutral")),
             "market": market,
@@ -272,6 +274,7 @@ def build_board(ratings, lines_document, qvals=None, seen_at=None, qb_changes=No
         "qb_adjustments": swap_notes,
         "caveats": list(caveats or []),
         "built_at": datetime.now(timezone.utc).isoformat(),
+        "week": None if week is None else int(week),
         "games": rows,
     }
 
