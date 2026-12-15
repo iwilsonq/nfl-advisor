@@ -10,9 +10,10 @@ from nfl_advisor.board import build_board, lean_decision
 from nfl_advisor.errors import OpsError
 from nfl_advisor.games import load_completed_games
 from nfl_advisor.grade import grade_log
-from nfl_advisor.logging_ops import promote_draft, save_draft
+from nfl_advisor.cli import main
+from nfl_advisor.logging_ops import parse_manual_adjust, parse_weather_adj, promote_draft, save_draft
 from nfl_advisor.model import qb_table, rerate, starters_from_ratings
-from nfl_advisor.synccheck import check_sync
+from nfl_advisor.synccheck import MODEL_RECORD_MARKER, check_sync
 
 ROOT = Path(__file__).resolve().parents[1]
 FIX = ROOT / "data" / "fixtures"
@@ -164,6 +165,131 @@ def test_grade_separates_ian_and_surfaces_den_mismatch():
     assert by_id["401873098"]["result"] == "W"
     assert by_id["401873098"]["clv_pts"] == 1.0
     assert by_id["401873099"]["result"] == "L"
+
+
+def _wind_board():
+    return {
+        "week": 14,
+        "lines_seen_at": "Sun Dec 13, 2026",
+        "games": [{
+            "id": "401873111",
+            "game": "CHI at MIA",
+            "home": "MIA",
+            "away": "CHI",
+            "week": 14,
+            "kickoff": "2026-12-13T18:00:00Z",
+            "market": "CHI -15.5",
+            "market_total": 44.5,
+            "implied_home_margin": -10.0,
+            "implied_total_shaded": 47.5,
+            "spread_gap": 0.4,
+            "spread_gap_at_1_5": 0.4,
+            "total_gap": 3.0,
+            "decision": {"spread": "pass", "total": "over"},
+        }, {
+            "id": "401873123",
+            "game": "PIT at JAX",
+            "home": "JAX",
+            "away": "PIT",
+            "week": 14,
+            "kickoff": "2026-12-15T01:15:00Z",
+            "market": "JAX -7",
+            "market_total": 38.2,
+            "implied_home_margin": 2.0,
+            "implied_total_shaded": 41.2,
+            "spread_gap": 0.2,
+            "spread_gap_at_1_5": 0.2,
+            "total_gap": 3.0,
+            "decision": {"spread": "pass", "total": "over"},
+        }],
+    }
+
+
+def test_manual_adjust_and_weather_adj_recompute_and_record_the_source():
+    board = _wind_board()
+    wind = parse_weather_adj("401873111:-1:16 mph wind, gusts to 27")
+    rain = parse_weather_adj("401873123:-1.5:NWS rain")
+    draft = save_draft(board, adjustments=[wind, rain])
+    again = save_draft(board, adjustments=[wind, rain])
+    assert draft["adjustments"] == again["adjustments"]
+    assert [game["decision"] for game in draft["games"]] == [game["decision"] for game in again["games"]]
+    assert board["games"][0]["decision"]["total"] == "over"
+    assert board["games"][0]["implied_total_shaded"] == 47.5
+    by_id = {row["id"]: row for row in draft["adjustments"]}
+    chi = by_id["401873111"]
+    assert chi["game"] == "CHI at MIA"
+    assert chi["amount"] == -1.0
+    assert chi["reason"] == "16 mph wind, gusts to 27"
+    assert chi["source"] == "draft --weather-adj"
+    assert chi["target"] == "total"
+    chi_game = draft["games"][0]
+    assert chi_game["implied_total_shaded"] == 46.5
+    assert chi_game["total_gap"] == 2.0
+    assert chi_game["decision"]["total"] == "pass"
+    pit = by_id["401873123"]
+    assert pit["amount"] == -1.5 and pit["reason"] == "NWS rain" and pit["source"] == "draft --weather-adj"
+    assert draft["games"][1]["implied_total_shaded"] == 39.7
+    assert draft["games"][1]["total_gap"] == 1.5
+    assert draft["games"][1]["decision"]["total"] == "pass"
+    manual = save_draft(board, adjustments=[parse_manual_adjust(
+        "401873111:total:-1:16 mph wind, gusts to 27"
+    )])
+    recorded = manual["adjustments"][0]
+    assert recorded["amount"] == -1.0
+    assert recorded["reason"] == "16 mph wind, gusts to 27"
+    assert recorded["source"] == "draft --manual-adjust"
+    assert manual["games"][0]["decision"]["total"] == "pass"
+
+
+def test_sync_check_uses_the_record_marker_and_names_it_when_missing():
+    page = (PUB / "page_after.tsx").read_text()
+    assert f"{MODEL_RECORD_MARKER}: ATS 0-4-0 totals 1-1-0" in page
+    assert "totals 1-1" in page
+    ratings = load(PUB / "ratings.json")
+    picks = load(PUB / "picks.json")
+    teams = load(ROOT / "teams.json")
+    marked = page.replace(
+        f"{MODEL_RECORD_MARKER}: ATS 0-4-0 totals 1-1-0",
+        f"{MODEL_RECORD_MARKER}: ATS 0-4-0 totals 2-1-0",
+    )
+    picks["record"]["totals"] = {"w": 2, "l": 1, "p": 0}
+    assert "totals 1-1" in marked
+    assert check_sync(marked, ratings, picks, teams)["model_record"]["totals"] == {"w": 2, "l": 1, "p": 0}
+    missing = page.replace(f"// {MODEL_RECORD_MARKER}: ATS 0-4-0 totals 1-1-0\n", "")
+    with pytest.raises(OpsError) as caught:
+        check_sync(missing, ratings, picks, teams)
+    assert MODEL_RECORD_MARKER in str(caught.value)
+    assert "refusing to guess" in str(caught.value)
+
+
+def test_sync_check_relative_page_is_file_not_found_from_the_process_cwd(tmp_path, monkeypatch, capsys):
+    assert main(["sync-check", "--page", str(PUB / "page_after.tsx")]) == 0
+    monkeypatch.chdir(tmp_path)
+    assert main(["sync-check", "--page", "page_after.tsx"]) == 1
+    err = capsys.readouterr().err
+    assert "FileNotFoundError" in err
+    assert "process working directory" in err
+    assert str(tmp_path) in err
+
+
+def test_jev_answers_match_the_questions_and_do_not_touch_ratings():
+    questions = load(ROOT / "data" / "judgment" / "jev_questions.json")
+    answers = load(ROOT / "data" / "judgment" / "jev_answers.json")
+    ratings_text = (PUB / "ratings.json").read_text()
+    assert answers["affects_published_ratings"] is False
+    assert answers["affects_pick_confidence"] is False
+    statement = answers["what_jev_is"]
+    assert "text-sourced facts" in statement
+    assert "never pick confidence" in statement
+    assert "never rewrites published ratings" in statement
+    by_id = {row["case_id"]: row for row in answers["answers"]}
+    assert [row["case_id"] for row in questions["questions"]] == list(by_id)
+    for question in questions["questions"]:
+        chosen = by_id[question["case_id"]]
+        assert chosen["answer"] in question["candidates"]
+        assert chosen["fact_check_only"] is True
+    assert "Andy Dalton" == by_id["atl-qb-who-starts"]["answer"]
+    assert ratings_text == (PUB / "ratings.json").read_text()
 
 
 def test_sync_check_fails_when_a_rating_is_altered():

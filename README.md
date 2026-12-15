@@ -44,11 +44,34 @@ Files under `--out-dir`:
 
 `promote` writes a spread side as the team and the line (`DET -8.5`, `TB +2.5`), which is the form `grade` reads, and it sets the week from the board.
 
+`draft` can record a judgment-call adjustment and recompute that side's gap and decision. The draft stores the amount, the reason, and the source.
+
+```bash
+python -m nfl_advisor draft --board board.json \
+  --manual-adjust 401873111:total:-1:16 mph wind, gusts to 27
+python -m nfl_advisor draft --board board.json \
+  --weather-adj 401873123:-1.5:NWS rain
+```
+
+`--manual-adjust` is `ID:spread|total:PTS:REASON` (source `draft --manual-adjust`). `--weather-adj` is `ID:PTS:REASON` and is the weather-total sub-case (source `draft --weather-adj`). A 1-point total cut takes a 3.0 Over below the bar. Re-running the same flags on the same board reproduces the draft.
+
+Outdoor weather from `fetch` keeps the Open-Meteo hourly rate and the NWS gridpoint precipitation total for the six local hours starting one hour before kickoff (an 8:15 PM ET kickoff is 7 PM–1 AM ET). Each value has `fetched_at` and a source URL. A gap of 2 mm or more between the NWS total and the Open-Meteo rate times that window is a disagreement: both numbers stay, and the manifest warning names them. Open-Meteo HTTP 429 is a manifest warning. If a previous cache still has a rate, that cached rate is what gets compared. The manifest `weather` list is not left empty when either of those happens.
+
 `board` reads only the lines file you pass. An undated scoreboard snapshot needs `--seen-at`. Spread leans need 2.5 points on the fitted base and still 2.5 if that base is replaced by 1.5. Totals need 3 points after the shade. `draft` does not write the pick log. `promote` writes leans only before kickoff and refuses a draft marked not for the log. The Monday, December 7 Week 14 early board stays unlogged.
 
 `grade` keeps Ian's bets out of the model record. If an odds read and the ESPN summary close disagree, it reports both and does not pick a closing-line value.
 
-Judgment calls for Jev are in `data/judgment/judgment_calls.json` and `data/judgment/jev_questions.json`. An answer there does not change the published ratings.
+`sync-check` resolves `--page`, `--ratings`, `--picks`, and `--teams` from the process working directory. A relative path that is not in that directory raises `FileNotFoundError` and names that directory. The box wrapper `bin/nfl` lives outside this repo and cds into the repo before it runs the command, so a path the caller wrote relative to their own directory is no longer valid. Absolutize every forwarded path before that `cd`. The command does not try to recover the directory the wrapper already left. An absolute path is unchanged.
+
+The model record is read only from one marker in the Page source:
+
+```text
+nfl-advisor-model-record: ATS 0-4-0 totals 1-1-0
+```
+
+`ATS W-L-P totals W-L-P`. The push count may be omitted (`ATS 0-4 totals 1-1` means 0-4-0 and 1-1-0). A Page with no marker fails and names `nfl-advisor-model-record`. A stale `totals 1-1` elsewhere in the file is not the record. Put this line in the Page source (a comment is fine). The snapshot in `data/published/page_after.tsx` already has it.
+
+Judgment calls for Jev are in `data/judgment/judgment_calls.json` and `data/judgment/jev_questions.json`. The fact-check answers are in `data/judgment/jev_answers.json`, one candidate per question. Jev only confirms text-sourced facts. It is never pick confidence and never rewrites published ratings.
 
 Tests use the committed fixtures and do not call the network:
 

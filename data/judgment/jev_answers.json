@@ -1,0 +1,45 @@
+{
+  "what_jev_is": "Jev only confirms text-sourced facts. It is never pick confidence and never rewrites published ratings.",
+  "affects_published_ratings": false,
+  "affects_pick_confidence": false,
+  "source_questions": "data/judgment/jev_questions.json",
+  "source_cases": "data/judgment/judgment_calls.json",
+  "answers": [
+    {
+      "case_id": "atl-qb-who-starts",
+      "answer": "Andy Dalton",
+      "fact_check_only": true,
+      "basis": "judgment_calls choice_made: Week 14 rating uses Andy Dalton. Michael Penix Jr. is out. Confirmed in data/published/ratings.json."
+    },
+    {
+      "case_id": "atl-qb-swap-value",
+      "answer": "-2.5 (fit table +0.5 to -2.0)",
+      "fact_check_only": true,
+      "basis": "judgment_calls choice_made: the fit table move from Penix +0.5 to Dalton -2.0 is -2.5. The card's 2.5 starter-minus-backup figure is not the fit delta."
+    },
+    {
+      "case_id": "questionable-qb1",
+      "answer": "the named QB1",
+      "fact_check_only": true,
+      "basis": "judgment_calls choice_made: Washington stays on Jayden Daniels, the Rams stay on Matthew Stafford, and Chicago stays on Caleb Williams."
+    },
+    {
+      "case_id": "sewell-non-qb",
+      "answer": "do not apply it; show it as a caveat",
+      "fact_check_only": true,
+      "basis": "judgment_calls choice_made: Penei Sewell's 1.0 is not applied. He is the left tackle, not the quarterback."
+    },
+    {
+      "case_id": "matchup-reasons",
+      "answer": "none; leave them as words beside the lean",
+      "fact_check_only": true,
+      "basis": "judgment_calls choice_made: the sentences stay beside the lean. They were not turned into extra points."
+    },
+    {
+      "case_id": "den-home-edge",
+      "answer": "both the fitted base and a 1.5 home edge",
+      "fact_check_only": true,
+      "basis": "judgment_calls choice_made: pass. DEN at NYJ cleared 2.5 only on the fitted base (gap -3.05, 1.5-home-edge gap -2.13), so the lean bar requires both."
+    }
+  ]
+}

@@ -15,7 +15,7 @@ from nfl_advisor.fetch import run_fetch
 from nfl_advisor.http_client import Client
 from nfl_advisor.games import load_box, load_completed_games, read_json
 from nfl_advisor.grade import grade_log
-from nfl_advisor.logging_ops import promote_draft, save_draft
+from nfl_advisor.logging_ops import parse_manual_adjust, parse_weather_adj, promote_draft, save_draft
 from nfl_advisor.model import HOME_PRIOR_N, qb_table, rerate, starters_from_ratings
 from nfl_advisor.synccheck import check_sync
 
@@ -69,16 +69,36 @@ def _cmd_grade(args):
     return 0
 
 
+def _read_sync_file(path):
+    """Paths are relative to the process cwd. bin/nfl has already cd'd into the repo by then."""
+    file = Path(path)
+    try:
+        return file.read_text()
+    except FileNotFoundError as exc:
+        raise OpsError(
+            f"FileNotFoundError: {path} is resolved from the process working directory "
+            f"({Path.cwd()}). bin/nfl cds into the repo before it runs, so a path that was "
+            "relative to the caller's directory has to be made absolute before that cd."
+        ) from exc
+
+
 def _cmd_sync(args):
-    page = Path(args.page).read_text()
-    result = check_sync(page, read_json(args.ratings), read_json(args.picks), read_json(args.teams))
+    page = _read_sync_file(args.page)
+    ratings = json.loads(_read_sync_file(args.ratings))
+    picks = json.loads(_read_sync_file(args.picks))
+    teams = json.loads(_read_sync_file(args.teams))
+    result = check_sync(page, ratings, picks, teams)
     _dump(result, args.out)
     return 0
 
 
 def _cmd_draft(args):
     board = read_json(args.board)
-    draft = save_draft(board, not_for_log=args.not_for_log, reason=args.reason)
+    adjustments = [parse_manual_adjust(text) for text in args.manual_adjust]
+    adjustments.extend(parse_weather_adj(text) for text in args.weather_adj)
+    draft = save_draft(
+        board, not_for_log=args.not_for_log, reason=args.reason, adjustments=adjustments,
+    )
     _dump(draft, args.out)
     return 0
 
@@ -146,7 +166,11 @@ def build_parser():
     grade.set_defaults(func=_cmd_grade)
 
     sync = sub.add_parser("sync-check", help="Fail if the page, ratings, and pick log disagree.")
-    sync.add_argument("--page", default=str(PUBLISHED / "page_after.tsx"))
+    sync.add_argument(
+        "--page", default=str(PUBLISHED / "page_after.tsx"),
+        help="Page source. A relative path is resolved from the process working directory. "
+             "bin/nfl cds into the repo first, so pass an absolute path when the caller used another directory.",
+    )
     sync.add_argument("--ratings", default=str(PUBLISHED / "ratings.json"))
     sync.add_argument("--picks", default=str(PUBLISHED / "picks.json"))
     sync.add_argument("--teams", default=str(ROOT / "teams.json"))
@@ -155,6 +179,14 @@ def build_parser():
 
     draft = sub.add_parser("draft", help="Save a board as a draft. Does not write the pick log.")
     draft.add_argument("--board", required=True)
+    draft.add_argument(
+        "--manual-adjust", action="append", default=[], metavar="ID:spread|total:PTS:REASON",
+        help="Judgment-call change. Example: 401873111:total:-1:16 mph wind, gusts to 27",
+    )
+    draft.add_argument(
+        "--weather-adj", action="append", default=[], metavar="ID:PTS:REASON",
+        help="Weather total cut, a sub-case of --manual-adjust. Example: 401873123:-1.5:NWS rain",
+    )
     draft.add_argument("--not-for-log", action="store_true")
     draft.add_argument("--reason", default=None)
     draft.add_argument("--out")
