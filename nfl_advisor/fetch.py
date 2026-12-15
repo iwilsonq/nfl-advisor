@@ -210,6 +210,16 @@ def _merge_rows(path, rows):
     return merged
 
 
+def _cached_precip(path):
+    path = Path(path)
+    if not path.exists():
+        return None
+    try:
+        return json.loads(path.read_text()).get("precip_mm_h")
+    except (json.JSONDecodeError, OSError):
+        return None
+
+
 def _merge_box(path, box):
     path = Path(path)
     existing = {}
@@ -413,22 +423,35 @@ def run_fetch(week, out_dir, season=2026, purpose="all", venues_path=None, games
                     row["weather_missing"] = True
                     weather_notes.append({"id": event["id"], "notes": ["no venue coordinates"]})
                 else:
-                    cache, notes, raw_parts = fetch_game_weather(client, venue, kick, moment, fetched_at)
+                    prior_rate = _cached_precip(out / "weather" / f"{event['id']}.json")
+                    cache, notes, raw_parts = fetch_game_weather(
+                        client, venue, kick, moment, fetched_at, prior_precip_mm_h=prior_rate,
+                    )
                     for part in raw_parts:
                         folder = "open-meteo" if part["name"] == "open-meteo" else "nws"
-                        suffix = "json"
                         _write_text(
-                            out / "raw" / folder / f"{event['id']}-{part['name']}.{suffix}",
+                            out / "raw" / folder / f"{event['id']}-{part['name']}.json",
                             part["body"],
                         )
-                    if cache and (cache.get("indoor") or cache.get("temp_f") is not None):
+                    keep = cache and (
+                        cache.get("indoor") or cache.get("temp_f") is not None or cache.get("nws_qpf_mm") is not None
+                    )
+                    if keep:
                         _write_json(out / "weather" / f"{event['id']}.json", cache)
                         row["weather_cache"] = f"weather/{event['id']}.json"
                     else:
                         row["weather_missing"] = True
-                    if notes:
-                        weather_notes.append({"id": event["id"], "notes": notes})
+                    if notes or (cache or {}).get("precip_disagreement"):
+                        weather_notes.append({
+                            "id": event["id"],
+                            "notes": notes,
+                            "open_meteo_precip_mm_h": None if not cache else cache.get("open_meteo_precip_mm_h"),
+                            "nws_qpf_mm": None if not cache else cache.get("nws_qpf_mm"),
+                            "disagreement": None if not cache else cache.get("precip_disagreement"),
+                        })
                         row["weather_notes"] = notes
+                    for note in notes:
+                        warnings.append(f"{event['id']}: {note}")
 
     files = {}
     if board:

@@ -12,11 +12,17 @@ import json
 import re
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urlencode
+from zoneinfo import ZoneInfo
 
 from nfl_advisor.errors import OpsError
 from nfl_advisor.http_client import NWS_UA
 
 NWS_ACCEPT = "application/geo+json"
+# Six local hours starting one hour before kickoff. An 8:15 PM ET kickoff is 7 PM–1 AM ET.
+QPF_WINDOW_HOURS = 6
+# A gap of this many millimetres between the NWS window total and the Open-Meteo
+# rate times that window is a disagreement, not a number to pick.
+QPF_DISAGREE_MM = 2.0
 
 
 def indoor(venue):
@@ -129,7 +135,84 @@ def cache_from_open_meteo(payload, hour, source_url, fetched_at):
     }
 
 
-def fetch_game_weather(client, venue, kickoff, now, fetched_at):
+def qpf_window(kickoff, tz_name):
+    """Local clock window: one hour before kickoff, floored, for six hours."""
+    zone = ZoneInfo(tz_name) if tz_name else timezone.utc
+    local = kickoff.astimezone(zone)
+    start = (local - timedelta(hours=1)).replace(minute=0, second=0, microsecond=0)
+    return start, start + timedelta(hours=QPF_WINDOW_HOURS)
+
+
+def _parse_valid_time(text):
+    if not text or "/" not in str(text):
+        return None
+    start_text, duration = str(text).split("/", 1)
+    start = datetime.fromisoformat(start_text)
+    if start.tzinfo is None:
+        start = start.replace(tzinfo=timezone.utc)
+    match = re.fullmatch(r"PT(?:(\d+)H)?(?:(\d+)M)?", duration)
+    if not match:
+        return None
+    hours = int(match.group(1) or 0) + int(match.group(2) or 0) / 60.0
+    if hours <= 0:
+        hours = 1
+    return start, start + timedelta(hours=hours)
+
+
+def _qpf_scale(uom):
+    unit = str(uom or "wmoUnit:mm")
+    if unit.endswith(":mm"):
+        return 1.0
+    if unit.endswith(":m"):
+        return 1000.0
+    if "inch" in unit.lower():
+        return 25.4
+    return 1.0
+
+
+def sum_qpf(payload, start, end):
+    """Millimetres of quantitativePrecipitation overlapping [start, end)."""
+    series = (payload.get("properties") or {}).get("quantitativePrecipitation") or {}
+    scale = _qpf_scale(series.get("uom"))
+    total = 0.0
+    seen = False
+    for item in series.get("values") or []:
+        interval = _parse_valid_time(item.get("validTime"))
+        if interval is None or item.get("value") is None:
+            continue
+        iv_start, iv_end = interval
+        overlap_start = max(iv_start, start)
+        overlap_end = min(iv_end, end)
+        seconds = (overlap_end - overlap_start).total_seconds()
+        duration = (iv_end - iv_start).total_seconds()
+        if seconds <= 0 or duration <= 0:
+            continue
+        total += float(item["value"]) * scale * (seconds / duration)
+        seen = True
+    if not seen:
+        return None
+    return round(total, 2)
+
+
+def precip_disagreement(open_meteo_mm_h, nws_qpf_mm, hours=QPF_WINDOW_HOURS):
+    """Both numbers stay. A gap of QPF_DISAGREE_MM or more is flagged and not chosen."""
+    if open_meteo_mm_h is None or nws_qpf_mm is None:
+        return None
+    open_meteo_window_mm = float(open_meteo_mm_h) * hours
+    gap = abs(float(nws_qpf_mm) - open_meteo_window_mm)
+    if gap < QPF_DISAGREE_MM:
+        return None
+    return {
+        "open_meteo_mm_h": float(open_meteo_mm_h),
+        "open_meteo_window_mm": round(open_meteo_window_mm, 2),
+        "nws_qpf_mm": float(nws_qpf_mm),
+        "window_hours": hours,
+        "gap_mm": round(gap, 2),
+        "note": "Open-Meteo rate and NWS gridpoint total disagree; neither number is dropped",
+    }
+
+
+def fetch_game_weather(client, venue, kickoff, now, fetched_at, prior_precip_mm_h=None):
     """Return (cache or None, notes). cache is what board reads for an outdoor game."""
     if indoor(venue):
         return {
@@ -147,12 +230,16 @@ def fetch_game_weather(client, venue, kickoff, now, fetched_at):
     headers = {"User-Agent": NWS_UA, "Accept": NWS_ACCEPT}
     nws_cache = None
     hourly_url = None
+    grid_url = None
+    points_body = {}
     try:
         points = client.get(points_url(venue["lat"], venue["lon"]), headers)
         client.pause()
         raw.append({"name": "nws-points", "url": points.url, "status": points.status, "body": points.body})
-        body = json.loads(points.body)
-        hourly_url = (body.get("properties") or {}).get("forecastHourly")
+        points_body = json.loads(points.body)
+        props = points_body.get("properties") or {}
+        hourly_url = props.get("forecastHourly")
+        grid_url = props.get("forecastGridData")
         if not hourly_url:
             notes.append("NWS points response has no forecastHourly")
         else:
@@ -162,8 +249,24 @@ def fetch_game_weather(client, venue, kickoff, now, fetched_at):
             nws_cache = cache_from_nws(json.loads(hourly.body), hour, hourly_url, fetched_at)
             if nws_cache is None:
                 notes.append("NWS hourly forecast has no period at the kickoff hour")
+        if not grid_url:
+            notes.append("NWS points response has no forecastGridData")
     except (OpsError, json.JSONDecodeError, ValueError) as exc:
         notes.append(f"NWS failed: {exc}")
+
+    qpf_mm = None
+    window = None
+    if grid_url:
+        try:
+            grid = client.get(grid_url, headers)
+            client.pause()
+            raw.append({"name": "nws-grid", "url": grid.url, "status": grid.status, "body": grid.body})
+            window = qpf_window(kickoff, venue.get("tz"))
+            qpf_mm = sum_qpf(json.loads(grid.body), *window)
+            if qpf_mm is None:
+                notes.append("NWS gridpoint has no quantitative precipitation in the game window")
+        except (OpsError, json.JSONDecodeError, ValueError) as exc:
+            notes.append(f"NWS gridpoint QPF failed: {exc}")
 
     meteo_url = open_meteo_url(venue["lat"], venue["lon"], kickoff, now)
     meteo_cache = None
@@ -184,15 +287,59 @@ def fetch_game_weather(client, venue, kickoff, now, fetched_at):
     except (OpsError, json.JSONDecodeError, ValueError) as exc:
         notes.append(f"Open-Meteo failed: {exc}")
 
+    open_meteo_rate = None
+    open_meteo_rate_url = meteo_url
+    open_meteo_from_cache = False
+    if meteo_cache is not None and meteo_cache.get("precip_mm_h") is not None:
+        open_meteo_rate = meteo_cache["precip_mm_h"]
+    elif meteo_status == 429 and prior_precip_mm_h is not None:
+        open_meteo_rate = prior_precip_mm_h
+        open_meteo_rate_url = "cached weather file"
+        open_meteo_from_cache = True
+        notes.append(
+            f"Open-Meteo returned 429; cached precip {prior_precip_mm_h} mm/h is kept for the comparison"
+        )
+
+    disagreement = precip_disagreement(open_meteo_rate, qpf_mm)
+    if disagreement is not None:
+        notes.append(disagreement["note"])
+
     if meteo_cache is not None:
-        meteo_cache["open_meteo_status"] = meteo_status
+        chosen = meteo_cache
+        chosen["open_meteo_status"] = meteo_status
         if hourly_url:
-            meteo_cache["nws_source_url"] = hourly_url
-        return meteo_cache, notes, raw
-    if nws_cache is not None:
-        nws_cache["open_meteo_status"] = meteo_status
-        nws_cache["open_meteo_degraded"] = True
-        nws_cache["degraded_to"] = "nws"
-        nws_cache["open_meteo_url"] = meteo_url
-        return nws_cache, notes, raw
-    return None, notes, raw
+            chosen["nws_source_url"] = hourly_url
+    elif nws_cache is not None:
+        chosen = nws_cache
+        chosen["open_meteo_status"] = meteo_status
+        chosen["open_meteo_degraded"] = True
+        chosen["degraded_to"] = "nws"
+        chosen["open_meteo_url"] = meteo_url
+    elif qpf_mm is not None or open_meteo_rate is not None:
+        chosen = {
+            "temp_f": None,
+            "precip_mm_h": open_meteo_rate,
+            "snow_cm": None,
+            "wind_mph": None,
+            "gust_mph": None,
+            "source": grid_url or open_meteo_rate_url,
+            "source_url": grid_url or open_meteo_rate_url,
+            "kind": "forecast",
+            "fetched_at": fetched_at,
+            "open_meteo_status": meteo_status,
+            "open_meteo_degraded": meteo_status == 429,
+        }
+    else:
+        chosen = None
+    if chosen is not None:
+        chosen["open_meteo_precip_mm_h"] = open_meteo_rate
+        chosen["open_meteo_precip_source_url"] = None if open_meteo_rate is None else open_meteo_rate_url
+        chosen["open_meteo_precip_from_cache"] = open_meteo_from_cache
+        chosen["open_meteo_fetched_at"] = None if open_meteo_rate is None else fetched_at
+        chosen["nws_qpf_mm"] = qpf_mm
+        chosen["nws_qpf_source_url"] = None if qpf_mm is None else grid_url
+        chosen["nws_qpf_fetched_at"] = None if qpf_mm is None else fetched_at
+        if window is not None:
+            chosen["nws_qpf_window"] = {"start": window[0].isoformat(), "end": window[1].isoformat()}
+        chosen["precip_disagreement"] = disagreement
+    return chosen, notes, raw

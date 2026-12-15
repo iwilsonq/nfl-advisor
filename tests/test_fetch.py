@@ -274,6 +274,94 @@ def test_client_retries_timeouts_and_does_not_retry_429():
     assert once["n"] == 1
 
 
+def test_pit_jax_qpf_disagreement_is_a_manifest_warning(tmp_path):
+    """Dec 14: Open-Meteo 429 and a cached 0.13 mm/h versus about 21 mm, 7 PM–1 AM ET."""
+    from datetime import datetime, timezone
+
+    from nfl_advisor.weather_fetch import points_url
+
+    out = tmp_path / "out"
+    weather = out / "weather"
+    weather.mkdir(parents=True)
+    (weather / "401873123.json").write_text(json.dumps({"precip_mm_h": 0.13}) + "\n")
+    venue = load(ROOT / "venues.json")["3712"]
+    grid_url = "https://api.weather.gov/gridpoints/JAX/1,1"
+    hourly_url = "https://api.weather.gov/gridpoints/JAX/1,1/forecast/hourly"
+    values = []
+    for hour in range(6):
+        values.append({
+            "validTime": f"2026-12-15T{hour:02d}:00:00+00:00/PT1H",
+            "value": 3.5,
+        })
+    scoreboard = {
+        "events": [{
+            "id": "401873123",
+            "date": "2026-12-15T01:15Z",
+            "week": {"number": 14},
+            "status": {"type": {"name": "STATUS_SCHEDULED"}},
+            "competitions": [{
+                "neutralSite": False,
+                "venue": {"id": "3712"},
+                "competitors": [
+                    {"homeAway": "home", "team": {"abbreviation": "JAX"}},
+                    {"homeAway": "away", "team": {"abbreviation": "PIT"}},
+                ],
+                "odds": [{"details": "JAX -7", "overUnder": 42.5}],
+            }],
+        }],
+    }
+
+    def transport(url, headers):
+        assert headers.get("User-Agent")
+        if url.startswith("https://www.vegasinsider.com/"):
+            return 200, "<html></html>"
+        if "scoreboard" in url:
+            return 200, json.dumps(scoreboard)
+        if "summary?event=" in url:
+            return 200, SYNTHETIC
+        if url == points_url(venue["lat"], venue["lon"]):
+            return 200, json.dumps({"properties": {
+                "forecastHourly": hourly_url,
+                "forecastGridData": grid_url,
+            }})
+        if url == hourly_url:
+            return 200, json.dumps({"properties": {"periods": [{
+                "startTime": "2026-12-15T01:00:00+00:00",
+                "temperature": 62,
+                "temperatureUnit": "F",
+                "windSpeed": "8 mph",
+            }]}})
+        if url == grid_url:
+            return 200, json.dumps({"properties": {"quantitativePrecipitation": {
+                "uom": "wmoUnit:mm",
+                "values": values,
+            }}})
+        if "open-meteo.com" in url:
+            return 429, '{"reason":"Daily API request limit exceeded"}'
+        raise AssertionError(url)
+
+    manifest = run_fetch(
+        14, out, purpose="board", venues_path=ROOT / "venues.json",
+        client=Client(transport=transport, sleep=lambda _s: None),
+        now=datetime(2026, 12, 14, 18, tzinfo=timezone.utc),
+    )
+    assert manifest["weather"] != []
+    assert manifest["warnings"]
+    assert any("429" in warning for warning in manifest["warnings"])
+    cache = load(out / "weather" / "401873123.json")
+    assert cache["nws_qpf_mm"] == 21.0
+    assert cache["open_meteo_precip_mm_h"] == 0.13
+    assert cache["nws_qpf_source_url"] == grid_url
+    assert cache["nws_qpf_fetched_at"]
+    assert cache["open_meteo_fetched_at"]
+    assert cache["precip_disagreement"]["nws_qpf_mm"] == 21.0
+    assert cache["precip_disagreement"]["open_meteo_mm_h"] == 0.13
+    assert "7" in cache["nws_qpf_window"]["start"] or cache["nws_qpf_window"]["start"].startswith("2026-12-14T19:")
+    row = manifest["weather"][0]
+    assert row["disagreement"]["note"]
+    assert any("disagree" in warning for warning in manifest["warnings"])
+
+
 def test_fetch_refuses_to_write_ratings(tmp_path):
     from nfl_advisor.fetch import _write_json
     with pytest.raises(OpsError):

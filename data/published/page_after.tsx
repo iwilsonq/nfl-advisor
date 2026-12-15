@@ -1,5 +1,7 @@
 import { Page, Section, Text, Table, Segmented, Callout, Equation, useState } from "grok/canvas";
 
+// nfl-advisor-model-record: ATS 0-4-0 totals 1-1-0
+
 type Team = { name: string; rec: string; pd: number; ovr: number; off: number; def: number; qb: string };
 type QBRow = [string, string, string, string, string];
 type View = "Overall" | "Offense" | "Defense";

@@ -4,8 +4,11 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 
-from nfl_advisor.board import LINE_RE
+from nfl_advisor.board import LINE_RE, lean_decision
 from nfl_advisor.errors import OpsError
+
+MANUAL_SOURCE = "draft --manual-adjust"
+WEATHER_SOURCE = "draft --weather-adj"
 
 
 def _parse_kick(value):
@@ -61,8 +64,120 @@ def spread_side(game):
     return f"{team} +{points}"
 
 
-def save_draft(board, created_at=None, not_for_log=False, reason=None):
+def _parse_points(text, label):
+    try:
+        return float(text)
+    except (TypeError, ValueError) as exc:
+        raise OpsError(f"{label} amount {text!r} is not a number") from exc
+
+
+def parse_manual_adjust(text):
+    """ID:spread|total:PTS:REASON. The reason may contain colons."""
+    parts = str(text).split(":", 3)
+    if len(parts) != 4 or not all(part.strip() for part in parts[:3]):
+        raise OpsError(
+            "manual adjustment must be ID:spread|total:PTS:REASON, "
+            f"for example 401873111:total:-1:16 mph wind, gusts to 27; got {text!r}"
+        )
+    game_id, target, points, reason = (part.strip() for part in parts)
+    if target not in ("spread", "total"):
+        raise OpsError(f"manual adjustment target must be spread or total, not {target!r}")
+    if not reason:
+        raise OpsError(f"manual adjustment {game_id} needs a reason")
+    return {
+        "id": game_id,
+        "target": target,
+        "amount": _parse_points(points, "manual adjustment"),
+        "reason": reason,
+        "source": MANUAL_SOURCE,
+    }
+
+
+def parse_weather_adj(text):
+    """ID:PTS:REASON. Always a total adjustment from draft --weather-adj."""
+    parts = str(text).split(":", 2)
+    if len(parts) != 3 or not parts[0].strip() or not parts[1].strip():
+        raise OpsError(
+            "weather adjustment must be ID:PTS:REASON, "
+            f"for example 401873123:-1.5:NWS rain; got {text!r}"
+        )
+    game_id, points, reason = parts[0].strip(), parts[1].strip(), parts[2].strip()
+    if not reason:
+        raise OpsError(f"weather adjustment {game_id} needs a reason")
+    return {
+        "id": game_id,
+        "target": "total",
+        "amount": _parse_points(points, "weather adjustment"),
+        "reason": reason,
+        "source": WEATHER_SOURCE,
+    }
+
+
+def _apply_one(row, adjustment):
+    amount = float(adjustment["amount"])
+    target = adjustment["target"]
+    record = {
+        "id": str(row.get("id")),
+        "game": row.get("game"),
+        "target": target,
+        "amount": amount,
+        "reason": adjustment["reason"],
+        "source": adjustment["source"],
+    }
+    row.setdefault("adjustments", []).append(record)
+    if target == "total":
+        if row.get("implied_total_shaded") is None:
+            raise OpsError(f"{row.get('game') or row.get('id')} has no implied total to adjust")
+        implied = float(row["implied_total_shaded"]) + amount
+        row["implied_total_shaded"] = round(implied, 2)
+        market = row.get("market_total")
+        gap = None if market is None else implied - float(market)
+        row["total_gap"] = None if gap is None else round(gap, 2)
+    else:
+        if row.get("implied_home_margin") is None:
+            raise OpsError(f"{row.get('game') or row.get('id')} has no implied spread to adjust")
+        implied = float(row["implied_home_margin"]) + amount
+        row["implied_home_margin"] = round(implied, 2)
+        if row.get("spread_gap") is not None:
+            row["spread_gap"] = round(float(row["spread_gap"]) + amount, 2)
+        if row.get("spread_gap_at_1_5") is not None:
+            row["spread_gap_at_1_5"] = round(float(row["spread_gap_at_1_5"]) + amount, 2)
+    decision = dict(row.get("decision") or {})
+    alt = row.get("spread_gap_at_1_5")
+    if alt is None:
+        alt = row.get("spread_gap")
+    recomputed = lean_decision(row.get("spread_gap"), alt, row.get("total_gap"))
+    if target == "total" and recomputed["total"] is not None:
+        decision["total"] = recomputed["total"]
+    if target == "spread" and recomputed["spread"] is not None:
+        decision["spread"] = recomputed["spread"]
+    row["decision"] = decision
+    return record
+
+
+def apply_draft_adjustments(games, adjustments):
+    """Copy the board games, record each adjustment, and recompute that side's gap and decision."""
+    copied = []
+    by_id = {}
+    for game in games or []:
+        row = dict(game)
+        if isinstance(row.get("decision"), dict):
+            row["decision"] = dict(row["decision"])
+        copied.append(row)
+        by_id.setdefault(str(row.get("id")), []).append(row)
+    applied = []
+    for adjustment in adjustments or []:
+        rows = by_id.get(str(adjustment["id"]))
+        if not rows:
+            raise OpsError(f"no game {adjustment['id']} on this board")
+        for row in rows:
+            applied.append(_apply_one(row, adjustment))
+    return copied, applied
+
+
+def save_draft(board, created_at=None, not_for_log=False, reason=None, adjustments=None):
     """Save a board as a draft. This does not touch the pick log."""
+    games, applied = apply_draft_adjustments(board.get("games") or [], adjustments)
     return {
         "status": "draft",
         "not_for_log": bool(not_for_log or board.get("not_for_log")),
@@ -70,7 +185,8 @@ def save_draft(board, created_at=None, not_for_log=False, reason=None):
         "created_at": created_at or board.get("built_at"),
         "lines_seen_at": board.get("lines_seen_at"),
         "week": board.get("week"),
-        "games": board.get("games") or [],
+        "adjustments": applied,
+        "games": games,
     }
 
 

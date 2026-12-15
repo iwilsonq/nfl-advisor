@@ -13,10 +13,45 @@ TEAM_RE = re.compile(
 )
 PICKS_RE = re.compile(r"const PICKS:\s*string\[\]\[\]\s*=\s*\[(.*?)\];", re.S)
 ROW_RE = re.compile(r"\[[^\[]*?\]", re.S)
+# One line, anywhere in the Page source. ATS and totals are read only from it.
+# Pushes may be omitted: "ATS 0-4 totals 1-1" means 0-4-0 and 1-1-0.
+MODEL_RECORD_MARKER = "nfl-advisor-model-record"
+MODEL_RECORD_RE = re.compile(
+    r"nfl-advisor-model-record:\s*ATS\s+(\d+)-(\d+)(?:-(\d+))?\s+totals\s+(\d+)-(\d+)(?:-(\d+))?",
+    re.I,
+)
 
 
 def _norm_minus(text):
     return text.replace("−", "-").replace("–", "-")
+
+
+def _record(wins, losses, pushes):
+    return {"w": int(wins), "l": int(losses), "p": int(pushes or 0)}
+
+
+def parse_model_record(text):
+    """ATS and totals come only from the marker. A missing marker is a failure, not a guess."""
+    found = MODEL_RECORD_RE.findall(_norm_minus(text))
+    if not found:
+        raise OpsError(
+            "page snapshot is missing the model record marker "
+            f"{MODEL_RECORD_MARKER}: ATS W-L-P totals W-L-P; "
+            "refusing to guess from another totals or ATS line"
+        )
+    parsed = []
+    for wins, losses, pushes, total_w, total_l, total_p in found:
+        parsed.append((
+            _record(wins, losses, pushes),
+            _record(total_w, total_l, total_p),
+        ))
+    distinct = {
+        (ats["w"], ats["l"], ats["p"], totals["w"], totals["l"], totals["p"])
+        for ats, totals in parsed
+    }
+    if len(distinct) != 1:
+        raise OpsError(f"page snapshot has more than one {MODEL_RECORD_MARKER} marker")
+    return parsed[0]
 
 
 def parse_page(text, teams_by_name):
@@ -43,17 +78,16 @@ def parse_page(text, teams_by_name):
     flat = _norm_minus(text)
     base = re.search(r"base home\s+(-?\d+(?:\.\d+)?)", flat, re.I)
     shade = re.search(r"shade\s+(-?\d+(?:\.\d+)?)", flat, re.I)
-    ats = re.search(r"ATS\s+(\d+)-(\d+)(?:-(\d+))?", flat)
-    totals = re.search(r"totals\s+(\d+)-(\d+)(?:-(\d+))?", flat, re.I)
-    if not (base and shade and ats and totals):
-        raise OpsError("page snapshot is missing base home, shade, or the model record")
+    if not (base and shade):
+        raise OpsError("page snapshot is missing base home or shade")
+    ats, totals = parse_model_record(text)
     return {
         "teams": page_teams,
         "pick_count": len(pick_rows),
         "base_home": float(base.group(1)),
         "shade": float(shade.group(1)),
-        "ats": {"w": int(ats.group(1)), "l": int(ats.group(2)), "p": int(ats.group(3) or 0)},
-        "totals": {"w": int(totals.group(1)), "l": int(totals.group(2)), "p": int(totals.group(3) or 0)},
+        "ats": ats,
+        "totals": totals,
     }
 
 
