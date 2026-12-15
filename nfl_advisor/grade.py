@@ -169,9 +169,23 @@ def _tally(rows, kind):
 
 
 def _stored_result(pick):
+    """A graded pick keeps its result when this run has no final for it.
+
+    Model leans store that grade as a nested dict. Ian's bets store it as a
+    top-level string, ``"result": "W"``, with the score and close beside it.
+    """
     result = pick.get("result")
     if isinstance(result, dict) and result.get("result") in ("W", "L", "P"):
         return result
+    if isinstance(result, str) and result in ("W", "L", "P"):
+        return {
+            "result": result,
+            "final_score": pick.get("final_score"),
+            "margin_vs_line": pick.get("margin_vs_line"),
+            "close": pick.get("close", pick.get("closing_line")),
+            "clv_pts": pick.get("clv_pts", pick.get("clv_pts_vs_close")),
+            "close_mismatch": pick.get("close_mismatch"),
+        }
     return None
 
 

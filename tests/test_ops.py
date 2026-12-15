@@ -446,6 +446,27 @@ def test_judgment_dataset_quotes_the_files_and_does_not_touch_ratings():
     assert any("scheme" in item.lower() for item in next(c for c in cases["cases"] if c["id"] == "matchup-reasons")["unconfirmed"])
 
 
+def test_grade_keeps_ian_bets_whose_result_is_a_string():
+    """Ian's Week 13 bets store result as "W", not a nested result dict."""
+    picks = load(PUB / "picks.json")
+    bets = picks["ian_own_bets"]
+    assert [bet["result"] for bet in bets] == ["W", "W", "W"]
+    assert all(isinstance(bet["result"], str) for bet in bets)
+    graded = grade_log(
+        {"picks": [], "ian_own_bets": bets},
+        {"401873109": {"home": "NE", "away": "MIN", "hs": 9, "as": 10}},
+        {},
+    )
+    assert graded["pending"] == []
+    assert graded["ian_record"] == {"w": 3, "l": 0, "p": 0}
+    assert [row["espn_event_id"] for row in graded["ian_own_bets"]] == [
+        "401873095", "401873096", "401873107",
+    ]
+    assert all(row["kept_from_log"] and row["result"] == "W" for row in graded["ian_own_bets"])
+    assert graded["ian_own_bets"][0]["final_score"] == bets[0]["final_score"]
+    assert graded["ian_own_bets"][0]["close"] == bets[0]["closing_line"]
+
+
 def test_grade_keeps_recorded_results_and_names_pending_picks():
     graded = grade_log(
         {
