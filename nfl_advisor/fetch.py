@@ -231,7 +231,8 @@ def _merge_box(path, box):
 
 
 def run_fetch(week, out_dir, season=2026, purpose="all", venues_path=None, games_path=None,
-              schedule_path=None, box_path=None, client=None, now=None, season_type=2):
+              schedule_path=None, box_path=None, client=None, now=None, season_type=2,
+              data_dir=None, ratings_path=None, factors_path=None):
     """Fetch one week and write the command inputs under out_dir.
 
     purpose ``board`` writes lines, weather, and injuries.
@@ -503,6 +504,21 @@ def run_fetch(week, out_dir, season=2026, purpose="all", venues_path=None, games
     _write_json(injury_path, injury_doc)
     files["injuries"] = str(injury_path)
     files["week_file"] = str(out / f"wk{week}.json")
+    if results and (factors_path or data_dir or ratings_path):
+        if not (factors_path and data_dir and ratings_path):
+            raise OpsError("writing situational factors needs --factors, --data-dir, and --ratings together")
+        from nfl_advisor.factors_io import merge_week_factors
+        ratings_doc = json.loads(Path(ratings_path).read_text())
+        updated, fresh, missing = merge_week_factors(
+            data_dir, [event["id"] for event in events], ratings_doc, factors_path,
+        )
+        _write_json(factors_path, updated)
+        week_factors_path = out / "factors" / f"week{week}.json"
+        _write_json(week_factors_path, fresh)
+        files["factors"] = str(factors_path)
+        files["week_factors"] = str(week_factors_path)
+        for gid in missing:
+            warnings.append(f"{gid}: no situational row; the season files do not list this game")
 
     manifest = {
         "week": int(week),

@@ -20,6 +20,13 @@ MODEL_RECORD_RE = re.compile(
     r"nfl-advisor-model-record:\s*ATS\s+(\d+)-(\d+)(?:-(\d+))?\s+totals\s+(\d+)-(\d+)(?:-(\d+))?",
     re.I,
 )
+# Shade and base home are read only from this marker. A pick row that says
+# "shade −0.37" is not the current shade.
+CURRENT_SHADE_MARKER = "nfl-advisor-current-shade"
+CURRENT_SHADE_RE = re.compile(
+    r"nfl-advisor-current-shade:\s*(-?\d+(?:\.\d+)?)\s+base-home:\s*(-?\d+(?:\.\d+)?)",
+    re.I,
+)
 
 
 def _norm_minus(text):
@@ -54,6 +61,22 @@ def parse_model_record(text):
     return parsed[0]
 
 
+def parse_current_shade(text):
+    """Shade and base home come only from the marker. A missing marker is a failure."""
+    found = CURRENT_SHADE_RE.findall(_norm_minus(text))
+    if not found:
+        raise OpsError(
+            "page snapshot is missing the shade marker "
+            f"{CURRENT_SHADE_MARKER}: SHADE base-home: HOME; "
+            "refusing to guess from another shade or base home line"
+        )
+    distinct = {(float(shade), float(base)) for shade, base in found}
+    if len(distinct) != 1:
+        raise OpsError(f"page snapshot has more than one {CURRENT_SHADE_MARKER} marker")
+    shade, base = found[0]
+    return float(shade), float(base)
+
+
 def parse_page(text, teams_by_name):
     found = TEAM_RE.findall(text)
     if len(found) != 32:
@@ -75,17 +98,13 @@ def parse_page(text, teams_by_name):
     if not block:
         raise OpsError("page snapshot has no PICKS table")
     pick_rows = ROW_RE.findall(block.group(1))
-    flat = _norm_minus(text)
-    base = re.search(r"base home\s+(-?\d+(?:\.\d+)?)", flat, re.I)
-    shade = re.search(r"shade\s+(-?\d+(?:\.\d+)?)", flat, re.I)
-    if not (base and shade):
-        raise OpsError("page snapshot is missing base home or shade")
     ats, totals = parse_model_record(text)
+    shade, base_home = parse_current_shade(text)
     return {
         "teams": page_teams,
         "pick_count": len(pick_rows),
-        "base_home": float(base.group(1)),
-        "shade": float(shade.group(1)),
+        "base_home": base_home,
+        "shade": shade,
         "ats": ats,
         "totals": totals,
     }

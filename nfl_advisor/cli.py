@@ -12,6 +12,7 @@ from nfl_advisor.alerts import compare_late
 from nfl_advisor.board import build_board, load_lines
 from nfl_advisor.errors import OpsError
 from nfl_advisor.fetch import run_fetch
+from nfl_advisor.page_update import update_page
 from nfl_advisor.http_client import Client
 from nfl_advisor.games import load_box, load_completed_games, read_json
 from nfl_advisor.grade import grade_log
@@ -64,7 +65,11 @@ def _cmd_board(args):
 
 
 def _cmd_grade(args):
-    payload = grade_log(read_json(args.picks), read_json(args.finals), read_json(args.closes) if args.closes else {})
+    finals = {}
+    for path in args.finals:
+        for key, value in read_json(path).items():
+            finals[str(key)] = value
+    payload = grade_log(read_json(args.picks), finals, read_json(args.closes) if args.closes else {})
     _dump(payload, args.out)
     return 0
 
@@ -117,10 +122,36 @@ def _cmd_fetch(args):
         args.week, args.out_dir, season=args.season, purpose=args.purpose,
         venues_path=args.venues, games_path=args.games, schedule_path=args.schedule,
         box_path=args.box, client=client, now=args.now, season_type=args.season_type,
+        data_dir=args.data_dir, ratings_path=args.ratings_for_factors, factors_path=args.factors,
     )
     for warning in manifest.get("warnings") or []:
         print(warning, file=sys.stderr)
     _dump(manifest, args.out)
+    return 0
+
+
+def _refuse_page_out(path, page_path):
+    name = Path(path).name
+    if name in {"ratings.json", "picks.json"}:
+        raise OpsError(f"refusing to write {name}")
+    if Path(path).resolve() == Path(page_path).resolve():
+        raise OpsError("refusing to write the Page snapshot in place; pass a different --out")
+
+
+def _cmd_page(args):
+    text = update_page(
+        Path(args.page).read_text(),
+        read_json(args.ratings),
+        read_json(args.picks),
+        read_json(args.grade),
+        summary=args.summary,
+        replacements=read_json(args.replacements) if args.replacements else None,
+    )
+    if args.out:
+        _refuse_page_out(args.out, args.page)
+        Path(args.out).write_text(text)
+    else:
+        print(text, end="" if text.endswith("\n") else "\n")
     return 0
 
 
@@ -160,7 +191,11 @@ def build_parser():
 
     grade = sub.add_parser("grade", help="Grade the pick log from finals and closing lines.")
     grade.add_argument("--picks", default=str(PUBLISHED / "picks.json"))
-    grade.add_argument("--finals", required=True)
+    grade.add_argument(
+        "--finals", action="append", required=True,
+        help="Finals JSON. Repeat to merge weeks; a later file wins on the same event id. "
+             "Already-graded picks with no final keep their recorded result.",
+    )
     grade.add_argument("--closes", default=None)
     grade.add_argument("--out")
     grade.set_defaults(func=_cmd_grade)
@@ -208,6 +243,9 @@ def build_parser():
     fetch.add_argument("--season", type=int, default=2026)
     fetch.add_argument("--season-type", type=int, default=2)
     fetch.add_argument("--venues", default=str(ROOT / "venues.json"))
+    fetch.add_argument("--data-dir", default=None, help="Season directory with wk files, venues.json, and data/config/factors.json.")
+    fetch.add_argument("--ratings-for-factors", default=None, help="Ratings whose overalls and starters feed the new week's situational factors.")
+    fetch.add_argument("--factors", default=None, help="Season factors file to update. Only this week's event ids are replaced.")
     fetch.add_argument("--games", default=None, help="Existing rerate games file to update by id. results/all only.")
     fetch.add_argument("--schedule", default=None, help="Existing rerate schedule file to update by id.")
     fetch.add_argument("--box", default=None, help="Existing passing-box file to update by id.")
@@ -216,6 +254,16 @@ def build_parser():
     fetch.add_argument("--attempts", type=int, default=3)
     fetch.add_argument("--out", help="Also write the manifest JSON here. The files always go to --out-dir.")
     fetch.set_defaults(func=_cmd_fetch)
+
+    page = sub.add_parser("page-update", help="Print an updated Page snapshot. Does not write ratings, picks, or the input Page.")
+    page.add_argument("--page", required=True)
+    page.add_argument("--ratings", required=True)
+    page.add_argument("--picks", required=True)
+    page.add_argument("--grade", required=True, help="grade output JSON. Its model_record sets the record marker; its rows fill Pending cells.")
+    page.add_argument("--summary", default=None, help="Optional replacement for the Page summary attribute.")
+    page.add_argument("--replacements", default=None, help="Optional JSON list of {old, new} exact prose edits.")
+    page.add_argument("--out", help="Write the snapshot here instead of stdout. Refuses ratings.json, picks.json, and the input --page path.")
+    page.set_defaults(func=_cmd_page)
 
     alert = sub.add_parser("late-alert", help="Flag implied-number moves of 1.0 point or more.")
     alert.add_argument("--board", required=True)
