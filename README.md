@@ -59,9 +59,38 @@ Outdoor weather from `fetch` keeps the Open-Meteo hourly rate and the NWS gridpo
 
 `board` reads only the lines file you pass. An undated scoreboard snapshot needs `--seen-at`. Spread leans need 2.5 points on the fitted base and still 2.5 if that base is replaced by 1.5. Totals need 3 points after the shade. `draft` does not write the pick log. `promote` writes leans only before kickoff and refuses a draft marked not for the log. The Monday, December 7 Week 14 early board stays unlogged.
 
-`grade` keeps Ian's bets out of the model record. If an odds read and the ESPN summary close disagree, it reports both and does not pick a closing-line value.
+`grade` keeps Ian's bets out of the model record. If an odds read and the ESPN summary close disagree, it reports both and does not pick a closing-line value. A new week can be graded from only that week's finals: a pick that already has a recorded W/L/P keeps it and still counts in the season record, and a pick with no result and no final is listed under `pending` instead of aborting the command. Repeat `--finals` to merge weeks; a later file wins on the same event id.
+
+```bash
+python -m nfl_advisor grade --picks picks.json \
+  --finals /path/season-data/finals/week14.json \
+  --closes /path/season-data/closes/week14.json
+python -m nfl_advisor grade --picks picks.json \
+  --finals /path/season-data/finals/week13.json \
+  --finals /path/season-data/finals/week14.json
+```
+
+`fetch --for results` writes this week's situational factors when you pass the season directory, the ratings, and the factors file. Only that week's event ids are replaced. Earlier weeks are left as they were. The same rows are also written to `factors/weekN.json` under `--out-dir`. The calculation is `Situational.game_factors`, the call the board uses, with weather read from the cache only.
+
+```bash
+python -m nfl_advisor fetch --week 14 --for results --out-dir /path/season-data \
+  --games /path/season-data/games.json \
+  --schedule /path/season-data/schedule.json \
+  --box /path/season-data/box_pass.json \
+  --data-dir /path/season-data \
+  --ratings-for-factors /path/season-data/ratings.json \
+  --factors /path/season-data/factors_by_game.json
+```
 
 `sync-check` resolves `--page`, `--ratings`, `--picks`, and `--teams` from the process working directory. A relative path that is not in that directory raises `FileNotFoundError` and names that directory. The box wrapper `bin/nfl` lives outside this repo and cds into the repo before it runs the command, so a path the caller wrote relative to their own directory is no longer valid. Absolutize every forwarded path before that `cd`. The command does not try to recover the directory the wrapper already left. An absolute path is unchanged.
+
+The current shade and base home are read only from one marker. A pick row that says `shade −0.37` is not the shade. A missing marker fails and names `nfl-advisor-current-shade`.
+
+```text
+nfl-advisor-current-shade: -0.37 base-home: 0.575
+```
+
+A Unicode minus in the marker is accepted. The Dec 8 snapshot carries `-0.37` and `0.575`. Put the live numbers on the Page, for example `{/* nfl-advisor-current-shade: -0.67 base-home: 0.788 */}`.
 
 The model record is read only from one marker in the Page source:
 
@@ -70,6 +99,19 @@ nfl-advisor-model-record: ATS 0-4-0 totals 1-1-0
 ```
 
 `ATS W-L-P totals W-L-P`. The push count may be omitted (`ATS 0-4 totals 1-1` means 0-4-0 and 1-1-0). A Page with no marker fails and names `nfl-advisor-model-record`. A stale `totals 1-1` elsewhere in the file is not the record. Put this line in the Page source (a comment is fine). The snapshot in `data/published/page_after.tsx` already has it.
+
+`page-update` prints a new Page snapshot. It rebuilds the TEAMS table from ratings, sets the record marker from the grade output, sets the shade marker from ratings, and fills pick rows whose result cell is `Pending`. It does not write `ratings.json`, `picks.json`, or the Page path it read. Prose and quarterback notes stay put unless you pass `--summary` or `--replacements`. Running it on its own output changes nothing.
+
+```bash
+python -m nfl_advisor page-update \
+  --page page.tsx --ratings ratings.json --picks picks.json --grade grade.json \
+  --out page_new.tsx
+python -m nfl_advisor page-update \
+  --page page.tsx --ratings ratings.json --picks picks.json --grade grade.json \
+  --summary "Tuesday re-rate text" --replacements notes.json
+```
+
+`notes.json` is a list of `{"old": "...", "new": "..."}` exact replacements. Each `old` must occur once.
 
 Judgment calls for Jev are in `data/judgment/judgment_calls.json` and `data/judgment/jev_questions.json`. The fact-check answers are in `data/judgment/jev_answers.json`, one candidate per question. Jev only confirms text-sourced facts. It is never pick confidence and never rewrites published ratings.
 

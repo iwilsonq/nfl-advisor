@@ -9,7 +9,11 @@ from nfl_advisor.alerts import compare_late
 from nfl_advisor.board import build_board, lean_decision
 from nfl_advisor.errors import OpsError
 from nfl_advisor.games import load_completed_games
+from nfl_advisor.factors_io import merge_week_factors
 from nfl_advisor.grade import grade_log
+from nfl_advisor.page_update import update_page
+from nfl_advisor.situational import Situational
+from nfl_advisor.synccheck import CURRENT_SHADE_MARKER, parse_current_shade
 from nfl_advisor.cli import main
 from nfl_advisor.logging_ops import parse_manual_adjust, parse_weather_adj, promote_draft, save_draft
 from nfl_advisor.model import qb_table, rerate, starters_from_ratings
@@ -440,3 +444,167 @@ def test_judgment_dataset_quotes_the_files_and_does_not_touch_ratings():
             text = (ROOT / item["path"]).read_text()
             assert item["contains"] in text
     assert any("scheme" in item.lower() for item in next(c for c in cases["cases"] if c["id"] == "matchup-reasons")["unconfirmed"])
+
+
+def test_grade_keeps_ian_bets_whose_result_is_a_string():
+    """Ian's Week 13 bets store result as "W", not a nested result dict."""
+    picks = load(PUB / "picks.json")
+    bets = picks["ian_own_bets"]
+    assert [bet["result"] for bet in bets] == ["W", "W", "W"]
+    assert all(isinstance(bet["result"], str) for bet in bets)
+    graded = grade_log(
+        {"picks": [], "ian_own_bets": bets},
+        {"401873109": {"home": "NE", "away": "MIN", "hs": 9, "as": 10}},
+        {},
+    )
+    assert graded["pending"] == []
+    assert graded["ian_record"] == {"w": 3, "l": 0, "p": 0}
+    assert [row["espn_event_id"] for row in graded["ian_own_bets"]] == [
+        "401873095", "401873096", "401873107",
+    ]
+    assert all(row["kept_from_log"] and row["result"] == "W" for row in graded["ian_own_bets"])
+    assert graded["ian_own_bets"][0]["final_score"] == bets[0]["final_score"]
+    assert graded["ian_own_bets"][0]["close"] == bets[0]["closing_line"]
+
+
+def test_grade_keeps_recorded_results_and_names_pending_picks():
+    graded = grade_log(
+        {
+            "picks": [
+                {
+                    "espn_event_id": "401873103",
+                    "game": "MIA at DEN",
+                    "week": 13,
+                    "type": "spread",
+                    "side": "MIA +16.5",
+                    "status": "graded",
+                    "result": {"result": "L", "final_score": "DEN 41, MIA 10", "margin_vs_line": -14.5},
+                },
+                {
+                    "espn_event_id": "401873109",
+                    "game": "MIN at NE",
+                    "week": 14,
+                    "type": "total",
+                    "side": "Under 39.5",
+                },
+                {
+                    "espn_event_id": "401873123",
+                    "game": "PIT at JAX",
+                    "week": 14,
+                    "type": "spread",
+                    "side": "PIT +6.5",
+                },
+            ],
+        },
+        {"401873109": {"home": "NE", "away": "MIN", "hs": 9, "as": 10}},
+        {},
+    )
+    assert graded["model_record"]["ats"]["l"] == 1
+    assert graded["model_record"]["totals"] == {"w": 1, "l": 0, "p": 0}
+    kept = next(row for row in graded["model_picks"] if row["espn_event_id"] == "401873103")
+    assert kept["kept_from_log"] is True and kept["result"] == "L"
+    fresh = next(row for row in graded["model_picks"] if row["espn_event_id"] == "401873109")
+    assert fresh["result"] == "W"
+    assert graded["pending"] == [{
+        "espn_event_id": "401873123",
+        "game": "PIT at JAX",
+        "record": "model",
+        "type": "spread",
+        "side": "PIT +6.5",
+        "note": "no final for 401873123; still pending",
+    }]
+
+
+def test_shade_marker_ignores_a_pick_row_and_fails_when_missing():
+    page = (PUB / "page_after.tsx").read_text()
+    assert parse_current_shade(page) == (-0.37, 0.575)
+    decoy = 'pick row shade −0.37\n{/* nfl-advisor-current-shade: −0.67 base-home: 0.788 */}\n'
+    assert parse_current_shade(decoy) == (-0.67, 0.788)
+    with pytest.raises(OpsError) as caught:
+        parse_current_shade("the old line says shade −0.37 and base home 0.575")
+    assert CURRENT_SHADE_MARKER in str(caught.value)
+    assert "refusing to guess" in str(caught.value)
+
+
+def test_week_factors_replace_only_this_week(tmp_path):
+    ratings = load(PUB / "ratings.json")
+    path = tmp_path / "factors_by_game.json"
+    path.write_text(json.dumps({
+        "401872656": {"id": "401872656", "home_pts": 123, "note": "past"},
+        "401873109": {"id": "401873109", "home_pts": 0},
+    }))
+    engine = Situational(data_dir=str(ROOT), fetch_weather=False)
+    expected = engine.game_factors(
+        "401873109",
+        use_weather=True,
+        ratings={team["abbr"]: team["overall"] for team in ratings["teams"]},
+        starters={team["abbr"]: team["starting_qb"] for team in ratings["teams"]},
+    )
+    from nfl_advisor.fetch import _write_json
+    written, fresh, missing = merge_week_factors(ROOT, ["401873109", "999"], ratings, path)
+    assert missing == ["999"]
+    _write_json(path, written)
+    saved = json.loads(path.read_text())
+    assert saved["401872656"] == {"id": "401872656", "home_pts": 123, "note": "past"}
+    assert saved["401873109"]["home_pts"] == expected["home_pts"]
+    assert fresh["401873109"]["home_pts"] == expected["home_pts"]
+    text = path.read_text()
+    written_again, _, _ = merge_week_factors(ROOT, ["401873109"], ratings, path)
+    _write_json(path, written_again)
+    assert path.read_text() == text
+
+
+def test_page_update_is_deterministic_and_refuses_protected_paths(tmp_path):
+    ratings = {
+        "base_home": 0.788,
+        "totals_shade": {"pts": -0.67},
+        "teams": [{
+            "team": "Chicago Bears", "record": "10-3", "point_diff": -4,
+            "overall": 6.9, "offense": -1.2, "defense": 8.1, "starting_qb": "Caleb Williams",
+        }],
+    }
+    picks = {"record": {"ats": {"w": 0, "l": 0, "p": 0}, "totals": {"w": 0, "l": 0, "p": 0}}}
+    grade = {
+        "model_record": {"ats": {"w": 2, "l": 6, "p": 0}, "totals": {"w": 5, "l": 1, "p": 0}},
+        "model_picks": [{
+            "game": "MIN at NE",
+            "side": "Under 39.5",
+            "result": "W",
+            "final_score": "total 19",
+            "margin_vs_line": 20.5,
+            "close": 39.5,
+            "clv_pts": 0,
+        }],
+    }
+    page = "\n".join([
+        "const TEAMS: Team[] = [",
+        '  { name: "Old", rec: "0-0", pd: 1, ovr: 0.0, off: 0.0, def: 0.0, qb: "Nobody" },',
+        "];",
+        "shade −0.37 on a logged pick",
+        "{/* nfl-advisor-model-record: ATS 0-4-0 totals 1-1-0 */}",
+        "{/* nfl-advisor-current-shade: -0.37 base-home: 0.575 */}",
+        'const PICKS: string[][] = [',
+        '  ["MIN at NE","Thu","Under 39.5","39.5","36.4","3.1","Pending","note"],',
+        "];",
+        "",
+    ])
+    updated = update_page(page, ratings, picks, grade)
+    again = update_page(updated, ratings, picks, grade)
+    assert again == updated
+    assert 'name: "Chicago Bears"' in updated
+    assert "pd: -4" in updated
+    assert "off: -1.2" in updated
+    assert "nfl-advisor-model-record: ATS 2-6-0 totals 5-1-0" in updated
+    assert "nfl-advisor-current-shade: -0.67 base-home: 0.788" in updated
+    assert "shade −0.37 on a logged pick" in updated
+    assert '"Pending"' not in updated
+    assert "Win · total 19" in updated
+    from nfl_advisor.cli import _refuse_page_out
+    page_path = tmp_path / "page.tsx"
+    page_path.write_text(page)
+    with pytest.raises(OpsError):
+        _refuse_page_out(tmp_path / "ratings.json", page_path)
+    with pytest.raises(OpsError):
+        _refuse_page_out(tmp_path / "picks.json", page_path)
+    with pytest.raises(OpsError):
+        _refuse_page_out(page_path, page_path)

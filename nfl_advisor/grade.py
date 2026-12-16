@@ -168,27 +168,81 @@ def _tally(rows, kind):
     return record
 
 
+def _stored_result(pick):
+    """A graded pick keeps its result when this run has no final for it.
+
+    Model leans store that grade as a nested dict. Ian's bets store it as a
+    top-level string, ``"result": "W"``, with the score and close beside it.
+    """
+    result = pick.get("result")
+    if isinstance(result, dict) and result.get("result") in ("W", "L", "P"):
+        return result
+    if isinstance(result, str) and result in ("W", "L", "P"):
+        return {
+            "result": result,
+            "final_score": pick.get("final_score"),
+            "margin_vs_line": pick.get("margin_vs_line"),
+            "close": pick.get("close", pick.get("closing_line")),
+            "clv_pts": pick.get("clv_pts", pick.get("clv_pts_vs_close")),
+            "close_mismatch": pick.get("close_mismatch"),
+        }
+    return None
+
+
+def _kept_row(pick, stored, record):
+    return {
+        "espn_event_id": pick.get("espn_event_id"),
+        "game": pick.get("game"),
+        "record": record,
+        "type": pick.get("type") or "spread",
+        "side": pick.get("side") or pick.get("bet"),
+        "result": stored["result"],
+        "margin_vs_line": stored.get("margin_vs_line"),
+        "final_score": stored.get("final_score"),
+        "close": stored.get("close", stored.get("closing_line")),
+        "clv_pts": stored.get("clv_pts"),
+        "close_mismatch": stored.get("close_mismatch"),
+        "kept_from_log": True,
+    }
+
+
+def _pending_row(pick, record):
+    gid = pick.get("espn_event_id")
+    return {
+        "espn_event_id": gid,
+        "game": pick.get("game"),
+        "record": record,
+        "type": pick.get("type"),
+        "side": pick.get("side") or pick.get("bet"),
+        "note": f"no final for {gid}; still pending",
+    }
+
+
+def _place(pick, finals, closes, bucket, pending, record):
+    gid = str(pick["espn_event_id"])
+    if gid in finals:
+        bucket.append(grade_pick(pick, finals[gid], closes.get(gid), record))
+        return
+    stored = _stored_result(pick)
+    if stored:
+        bucket.append(_kept_row(pick, stored, record))
+        return
+    pending.append(_pending_row(pick, record))
+
+
 def grade_log(picks_doc, finals, closes):
     finals = {str(k): v for k, v in finals.items()}
     closes = {str(k): v for k, v in (closes or {}).items()}
     model_rows = []
     ian_rows = []
+    pending = []
     for pick in picks_doc.get("picks") or []:
         if pick.get("in_model_record") is False:
-            bucket = ian_rows
-            record = "ian"
+            _place(pick, finals, closes, ian_rows, pending, "ian")
         else:
-            bucket = model_rows
-            record = "model"
-        gid = str(pick["espn_event_id"])
-        if gid not in finals:
-            raise OpsError(f"no final for {gid}")
-        bucket.append(grade_pick(pick, finals[gid], closes.get(gid), record))
+            _place(pick, finals, closes, model_rows, pending, "model")
     for bet in picks_doc.get("ian_own_bets") or []:
-        gid = str(bet["espn_event_id"])
-        if gid not in finals:
-            raise OpsError(f"no final for Ian bet {gid}")
-        ian_rows.append(grade_pick(bet, finals[gid], closes.get(gid), "ian"))
+        _place(bet, finals, closes, ian_rows, pending, "ian")
     mismatches = [row for row in model_rows + ian_rows if row.get("close_mismatch")]
     return {
         "model_record": {
@@ -202,5 +256,6 @@ def grade_log(picks_doc, finals, closes):
         },
         "model_picks": model_rows,
         "ian_own_bets": ian_rows,
+        "pending": pending,
         "close_mismatches": mismatches,
     }
