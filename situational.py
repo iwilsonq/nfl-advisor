@@ -87,6 +87,22 @@ class Situational:
         ps = [x for x in self.games if x['kick'] < g['kick'] and team in (x['home'], x['away']) and (x['final'] or not finals_only)]
         return ps[-n:] if n else ps
 
+    def had_bye(self, last, g):
+        """Regular-season bye: the team skipped at least one week number.
+
+        Kickoff span is the wrong test. Monday night, then a bye, then a Sunday
+        afternoon game can be under 13 whole days, and a Thanksgiving return
+        after a bye can be 10 days. Thursday to the next Monday can be 11 days
+        with no bye, so a lower day cutoff would also misfire.
+        """
+        if not last or g.get('playoff') or g['week'] <= 1:
+            return False
+        return g['week'] - last['week'] >= 2
+
+    def prior_week(self, last, g):
+        """True when the previous game was in the immediately previous NFL week."""
+        return bool(last) and g['week'] == last['week'] + 1
+
     def margin(self, x, team):
         m = x['hs'] - x['as_']
         return m if x['home'] == team else -m
@@ -218,7 +234,8 @@ class Situational:
             fin = self.prev_games(t, g, finals_only=True)
             opp = other[t]
             now_home = self.is_home(g, t)
-            if last:
+            # Off-MNF is a prior-week short-rest penalty. A bye in between clears it.
+            if last and self.prior_week(last, g):
                 lk = last['kick'].astimezone(ET)
                 if lk.weekday() == 0 and lk.hour >= 19:
                     was_home = self.is_home(last, t)
@@ -241,7 +258,7 @@ class Situational:
                         else: break
                     add('losing_streak', t, side(t), F['losing_streak']['value'], note=f'{n}-game losing streak; direction is a guess')
             # bye (regular season); both teams can have one
-            if last and (g['kick'] - last['kick']).days >= 13 and g['week'] > 1 and not g.get('playoff'):
+            if self.had_bye(last, g):
                 units, note = self.bye_units(t, not now_home, ratings)
                 add('off_bye', t, side(t), units, note=note)
             # Super Bowl carryover: first regular-season game +4, games 2-4 +2
