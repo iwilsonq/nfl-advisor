@@ -100,7 +100,7 @@ nfl-advisor-model-record: ATS 0-4-0 totals 1-1-0
 
 `ATS W-L-P totals W-L-P`. The push count may be omitted (`ATS 0-4 totals 1-1` means 0-4-0 and 1-1-0). A Page with no marker fails and names `nfl-advisor-model-record`. A stale `totals 1-1` elsewhere in the file is not the record. Put this line in the Page source (a comment is fine). The snapshot in `data/published/page_after.tsx` already has it.
 
-`page-update` prints a new Page snapshot. It rebuilds the TEAMS table from ratings, sets the record marker from the grade output, sets the shade marker from ratings, and fills pick rows whose result cell is `Pending`. It does not write `ratings.json`, `picks.json`, or the Page path it read. Prose and quarterback notes stay put unless you pass `--summary` or `--replacements`. Running it on its own output changes nothing.
+`page-update` prints a new Page snapshot. It rebuilds the TEAMS table from ratings, sets the record marker from the grade output, sets the shade marker from ratings, and fills pick rows whose result cell is `Pending` or starts with `Pending` and continues, such as `Pending · logged …`. It does not write `ratings.json`, `picks.json`, or the Page path it read. Prose and quarterback notes stay put unless you pass `--summary` or `--replacements`. Running it on its own output changes nothing.
 
 ```bash
 python -m nfl_advisor page-update \

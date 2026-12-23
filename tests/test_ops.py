@@ -608,3 +608,118 @@ def test_page_update_is_deterministic_and_refuses_protected_paths(tmp_path):
         _refuse_page_out(tmp_path / "picks.json", page_path)
     with pytest.raises(OpsError):
         _refuse_page_out(page_path, page_path)
+
+
+def test_grade_ian_totals_bet_without_side():
+    """Ian's own totals store the wager in bet, with no side field."""
+    graded = grade_log(
+        {
+            "picks": [{
+                "espn_event_id": "401873109",
+                "game": "MIN at NE",
+                "week": 14,
+                "type": "total",
+                "side": "Under 39.5",
+            }],
+            "ian_own_bets": [
+                {
+                    "espn_event_id": "401873201",
+                    "game": "HOU at WSH",
+                    "week": 15,
+                    "type": "total",
+                    "bet": "Over 44.5",
+                    "in_model_record": False,
+                },
+                {
+                    "espn_event_id": "401873202",
+                    "game": "LAC at LV",
+                    "week": 15,
+                    "type": "total",
+                    "bet": "Under 43.5",
+                    "in_model_record": False,
+                },
+            ],
+        },
+        {
+            "401873109": {"home": "NE", "away": "MIN", "hs": 9, "as": 10},
+            "401873201": {"home": "WSH", "away": "HOU", "hs": 20, "as": 27},
+            "401873202": {"home": "LV", "away": "LAC", "hs": 17, "as": 24},
+        },
+        {
+            "401873201": {"summary_total": 45.5},
+            "401873202": {"summary_total": 43.5},
+        },
+    )
+    assert graded["model_record"] == {
+        "ats": {"w": 0, "l": 0, "p": 0},
+        "totals": {"w": 1, "l": 0, "p": 0},
+    }
+    assert graded["model_picks"][0]["side"] == "Under 39.5"
+    assert graded["model_picks"][0]["result"] == "W"
+    assert graded["ian_record"] == {"w": 2, "l": 0, "p": 0}
+    by_id = {row["espn_event_id"]: row for row in graded["ian_own_bets"]}
+    assert by_id["401873201"]["side"] == "Over 44.5"
+    assert by_id["401873201"]["result"] == "W"
+    assert by_id["401873201"]["record"] == "ian"
+    assert by_id["401873202"]["side"] == "Under 43.5"
+    assert by_id["401873202"]["result"] == "W"
+    assert by_id["401873202"]["record"] == "ian"
+    assert all(row["espn_event_id"] != "401873201" for row in graded["model_picks"])
+
+
+def test_page_update_fills_pending_logged_cells():
+    ratings = {
+        "base_home": 0.788,
+        "totals_shade": {"pts": -0.67},
+        "teams": [{
+            "team": "Chicago Bears", "record": "10-3", "point_diff": -4,
+            "overall": 6.9, "offense": -1.2, "defense": 8.1, "starting_qb": "Caleb Williams",
+        }],
+    }
+    picks = {"record": {"ats": {"w": 0, "l": 0, "p": 0}, "totals": {"w": 0, "l": 0, "p": 0}}}
+    grade = {
+        "model_record": {"ats": {"w": 2, "l": 6, "p": 0}, "totals": {"w": 5, "l": 1, "p": 0}},
+        "model_picks": [
+            {
+                "game": "MIN at NE",
+                "side": "Under 39.5",
+                "result": "W",
+                "final_score": "total 19",
+                "margin_vs_line": 20.5,
+                "close": 39.5,
+                "clv_pts": 0,
+            },
+            {
+                "game": "PIT at JAX",
+                "side": "PIT +6.5",
+                "result": "L",
+                "final_score": "JAX 27, PIT 20",
+                "margin_vs_line": -0.5,
+                "close": "JAX -6.5",
+                "clv_pts": 0,
+            },
+        ],
+    }
+    other = '  ["DAL at SEA","Mon","DAL +7","7","4.0","3.0","Pending · logged Sun Dec 20","keep"],'
+    page = "\n".join([
+        "const TEAMS: Team[] = [",
+        '  { name: "Old", rec: "0-0", pd: 1, ovr: 0.0, off: 0.0, def: 0.0, qb: "Nobody" },',
+        "];",
+        "{/* nfl-advisor-model-record: ATS 0-4-0 totals 1-1-0 */}",
+        "{/* nfl-advisor-current-shade: -0.37 base-home: 0.575 */}",
+        "const PICKS: string[][] = [",
+        '  ["MIN at NE","Thu","Under 39.5","39.5","36.4","3.1","Pending · logged Sat Dec 19","note"],',
+        '  ["PIT at JAX","Sun","PIT +6.5","6.5","3.2","3.3","Pending","other"],',
+        other,
+        "];",
+        "",
+    ])
+    updated = update_page(page, ratings, picks, grade)
+    again = update_page(updated, ratings, picks, grade)
+    assert again == updated
+    assert "Win · total 19" in updated
+    assert "Loss · JAX 27, PIT 20" in updated
+    assert '"Pending · logged Sat Dec 19"' not in updated
+    assert '"Pending"' not in updated
+    assert other in updated
+

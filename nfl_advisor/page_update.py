@@ -1,9 +1,11 @@
 """Rebuild the data-driven parts of a Page snapshot.
 
 Team rows, the model-record marker, the shade marker, and Pending pick
-results come from ratings, the grade output, and the pick log. Prose and
-quarterback notes change only when the caller passes them in. The command
-writes the new snapshot and does not write ratings, picks, or the Page it read.
+results come from ratings, the grade output, and the pick log. A result
+cell that is exactly Pending, or that starts with Pending and continues,
+is filled from the graded row. Prose and quarterback notes change only
+when the caller passes them in. The command writes the new snapshot and
+does not write ratings, picks, or the Page it read.
 """
 
 from __future__ import annotations
@@ -28,6 +30,8 @@ _RECORD_BODY = re.compile(
     re.I,
 )
 _SUMMARY = re.compile(r'summary="[^"]*"')
+# Result cells are `"Pending"` or continue after Pending, e.g. `"Pending · logged …"`.
+_PENDING_CELL = re.compile(r'"Pending[^"]*"')
 
 
 def _marker_number(value):
@@ -125,7 +129,8 @@ def _fill_pending(text, grade):
             ))
     lines = []
     for line in text.split("\n"):
-        if '"Pending"' not in line:
+        pending = _PENDING_CELL.search(line)
+        if not pending:
             lines.append(line)
             continue
         norm = _norm_minus(line)
@@ -137,7 +142,7 @@ def _fill_pending(text, grade):
         if replacement is None:
             lines.append(line)
         else:
-            lines.append(line.replace('"Pending"', _js_string(replacement), 1))
+            lines.append(line[:pending.start()] + _js_string(replacement) + line[pending.end():])
     return "\n".join(lines)
 
 

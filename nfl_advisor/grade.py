@@ -106,9 +106,13 @@ def grade_pick(pick, final, close, record):
             "close_mismatch": mismatch,
         }
     if kind == "total":
-        match = TOTAL_RE.search(pick["side"])
+        # Model leans store the wager in `side`. Ian's own bets store it in `bet`.
+        side = pick.get("side") or pick.get("bet")
+        if not side:
+            raise OpsError(f"total pick has no side: {pick.get('game')}")
+        match = TOTAL_RE.search(side)
         if not match:
-            raise OpsError(f"cannot read total side {pick['side']!r}")
+            raise OpsError(f"cannot read total side {side!r}")
         side_name = match.group(1).lower()
         logged = float(match.group(2))
         actual = final["hs"] + final["as"]
@@ -128,7 +132,7 @@ def grade_pick(pick, final, close, record):
             "game": pick.get("game"),
             "record": record,
             "type": "total",
-            "side": pick["side"],
+            "side": side,
             "result": _result_word(margin),
             "margin_vs_line": round(margin, 2),
             "final_score": f"total {actual}",
