@@ -13,6 +13,16 @@ SPREAD_BAR = 2.5
 TOTAL_BAR = 3.0
 LINE_RE = re.compile(r"^([A-Z]{2,3})\s*([+-])\s*(\d+(?:\.\d+)?)$")
 
+# Ian named 3, 6, 7, 10, and 14. 17 is not a key number here.
+# Crossing boosts follow this season's 224-game margin frequencies:
+# 3 landed in 16.1% of games, 6 and 7 in 7.6%, 10 in 4.9%, 14 in 4.0%.
+# Neighbors 4 and 5 landed in about 4%. Sizes stay small so a key number
+# nudges a lean and does not create one from a tiny gap.
+KEY_NUMBERS = (3, 6, 7, 10, 14)
+KEY_CROSS_BOOST = {3: 0.40, 6: 0.20, 7: 0.20, 10: 0.10, 14: 0.08}
+KEY_GET_BONUS = {3: 0.25, 6: 0.12, 7: 0.12, 10: 0.06, 14: 0.05}
+KEY_LAY_PENALTY = {3: 0.25, 6: 0.12, 7: 0.12, 10: 0.06, 14: 0.05}
+
 
 def parse_market(text, home):
     """Market home margin. 'DEN -3' with home NYJ is -3 (home is getting 3)."""
@@ -48,8 +58,119 @@ def gap_at_home_edge(home_overall, away_overall, base_home, sit_capped, market_h
     return (implied - base + alt) - market_home_margin
 
 
+def signed_key_margins():
+    """Key numbers on both sides of zero, as signed home margins."""
+    signed = []
+    for key in KEY_NUMBERS:
+        signed.extend((-float(key), float(key)))
+    return tuple(signed)
+
+
+def keys_strictly_between(market_home_margin, implied_home_margin):
+    """Signed key margins that lie strictly between the market and our implied spread."""
+    if market_home_margin is None or implied_home_margin is None:
+        return []
+    low = min(float(market_home_margin), float(implied_home_margin))
+    high = max(float(market_home_margin), float(implied_home_margin))
+    return [key for key in signed_key_margins() if low < key < high]
+
+
+def market_key_number(market_home_margin):
+    """Absolute key number if the market sits exactly on 3, 6, 7, 10, or 14."""
+    if market_home_margin is None:
+        return None
+    magnitude = abs(float(market_home_margin))
+    for key in KEY_NUMBERS:
+        if abs(magnitude - key) < 1e-9:
+            return key
+    return None
+
+
+def lean_side_from_gap(spread_gap):
+    if spread_gap is None or float(spread_gap) == 0:
+        return None
+    return "home" if float(spread_gap) > 0 else "away"
+
+
+def market_key_role(market_home_margin, lean_side):
+    """Whether the leaned side is getting the market key number or laying it."""
+    key = market_key_number(market_home_margin)
+    if key is None or lean_side is None or float(market_home_margin) == 0:
+        return None
+    home_is_favorite = float(market_home_margin) > 0
+    if lean_side == "home":
+        return "laying" if home_is_favorite else "getting"
+    return "getting" if home_is_favorite else "laying"
+
+
+def key_number_note(market_home_margin, implied_home_margin, spread_gap):
+    """Record which key numbers the spread gap crosses and how the market sits on one."""
+    crossed_signed = keys_strictly_between(market_home_margin, implied_home_margin)
+    crossed = []
+    for key in crossed_signed:
+        absolute = abs(int(key)) if float(key) == int(key) else abs(key)
+        if absolute not in crossed:
+            crossed.append(absolute)
+    side = lean_side_from_gap(spread_gap)
+    on_key = market_key_number(market_home_margin)
+    role = market_key_role(market_home_margin, side)
+    return {
+        "crossed": crossed,
+        "crossed_signed": crossed_signed,
+        "market_on_key": on_key,
+        "lean_side": side,
+        "getting_key": role == "getting",
+        "laying_key": role == "laying",
+        "market_role": role,
+    }
+
+
+def key_number_adjustment(note):
+    """Points added to the absolute gap. Positive helps the lean; negative hurts it."""
+    if not note:
+        return 0.0
+    adjustment = 0.0
+    for key in note.get("crossed_signed") or []:
+        adjustment += KEY_CROSS_BOOST[abs(int(key))]
+    on_key = note.get("market_on_key")
+    if on_key is not None and note.get("getting_key"):
+        adjustment += KEY_GET_BONUS[on_key]
+    elif on_key is not None and note.get("laying_key"):
+        adjustment -= KEY_LAY_PENALTY[on_key]
+    return adjustment
+
+
+def adjust_spread_gap(spread_gap, market_home_margin, implied_home_margin):
+    """Key-number-adjusted gap. The raw sign is kept so the lean side cannot flip."""
+    if spread_gap is None or market_home_margin is None or implied_home_margin is None:
+        return None, None
+    raw = float(spread_gap)
+    note = key_number_note(market_home_margin, implied_home_margin, raw)
+    adjustment = key_number_adjustment(note)
+    note["adjustment"] = round(adjustment, 2)
+    if raw == 0:
+        note["adjusted_gap"] = 0.0
+        return 0.0, note
+    magnitude = max(0.0, abs(raw) + adjustment)
+    adjusted = magnitude if raw > 0 else -magnitude
+    note["adjusted_gap"] = round(adjusted, 2)
+    return adjusted, note
+
+
+def implied_at_home_edge(implied_home_margin, base_home, neutral, alt_base=HOME_PRIOR):
+    """Implied home margin after swapping the fitted base for another home-edge choice."""
+    if implied_home_margin is None:
+        return None
+    if neutral:
+        return float(implied_home_margin)
+    return float(implied_home_margin) - float(base_home) + float(alt_base)
+
+
 def lean_decision(spread_gap, spread_gap_alt, total_gap, spread_bar=SPREAD_BAR, total_bar=TOTAL_BAR):
-    """Spread leans need 2.5+ on the fitted base and on a 1.5 home edge. Totals need 3+."""
+    """Spread leans need 2.5+ on the fitted base and on a 1.5 home edge. Totals need 3+.
+
+    Callers pass the key-number-adjusted spread gaps. The bar itself stays 2.5.
+    """
     spread = None
     total = None
     if spread_gap is not None and spread_gap_alt is not None:
@@ -230,7 +351,12 @@ def build_board(ratings, lines_document, qvals=None, seen_at=None, qb_changes=No
             teams[home]["overall"], teams[away]["overall"], base, sit, market_margin,
             bool(game.get("neutral")), HOME_PRIOR,
         )
-        decision = lean_decision(spread_gap, alt if alt is not None else spread_gap, total_gap, spread_bar, total_bar)
+        implied_alt = implied_at_home_edge(implied, base, bool(game.get("neutral")), HOME_PRIOR)
+        adjusted, key_note = adjust_spread_gap(spread_gap, market_margin, implied)
+        adjusted_alt, key_note_alt = adjust_spread_gap(alt, market_margin, implied_alt)
+        decision = lean_decision(
+            adjusted, adjusted_alt if adjusted_alt is not None else adjusted, total_gap, spread_bar, total_bar
+        )
         if spread_gap is None:
             decision["spread"] = "pass"
         row_week = game.get("week", week)
@@ -251,8 +377,13 @@ def build_board(ratings, lines_document, qvals=None, seen_at=None, qb_changes=No
             "sit_home_pts": float(sit_raw),
             "sit_capped": sit,
             "implied_home_margin": round(implied, 2),
+            "implied_home_margin_at_1_5": None if implied_alt is None else round(implied_alt, 2),
             "spread_gap": None if spread_gap is None else round(spread_gap, 2),
             "spread_gap_at_1_5": None if alt is None else round(alt, 2),
+            "spread_gap_adjusted": None if adjusted is None else round(adjusted, 2),
+            "spread_gap_at_1_5_adjusted": None if adjusted_alt is None else round(adjusted_alt, 2),
+            "key_numbers": key_note,
+            "key_numbers_at_1_5": key_note_alt,
             "raw_total": round(raw, 2),
             "implied_total_shaded": round(shaded, 2),
             "shade": shade,

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 
-from nfl_advisor.board import LINE_RE, lean_decision
+from nfl_advisor.board import LINE_RE, adjust_spread_gap, lean_decision, parse_market
 from nfl_advisor.errors import OpsError
 
 MANUAL_SOURCE = "draft --manual-adjust"
@@ -142,11 +142,33 @@ def _apply_one(row, adjustment):
             row["spread_gap"] = round(float(row["spread_gap"]) + amount, 2)
         if row.get("spread_gap_at_1_5") is not None:
             row["spread_gap_at_1_5"] = round(float(row["spread_gap_at_1_5"]) + amount, 2)
+        market_margin = row.get("market_home_margin")
+        if market_margin is None and row.get("market") and row.get("home"):
+            market_margin = parse_market(row.get("market"), row.get("home"))
+            row["market_home_margin"] = market_margin
+        implied = row.get("implied_home_margin")
+        implied_alt = row.get("implied_home_margin_at_1_5")
+        if implied_alt is None and market_margin is not None and row.get("spread_gap_at_1_5") is not None:
+            implied_alt = float(market_margin) + float(row["spread_gap_at_1_5"])
+            row["implied_home_margin_at_1_5"] = round(implied_alt, 2)
+        adjusted, key_note = adjust_spread_gap(row.get("spread_gap"), market_margin, implied)
+        adjusted_alt, key_note_alt = adjust_spread_gap(
+            row.get("spread_gap_at_1_5"), market_margin, implied_alt
+        )
+        row["spread_gap_adjusted"] = None if adjusted is None else round(adjusted, 2)
+        row["spread_gap_at_1_5_adjusted"] = None if adjusted_alt is None else round(adjusted_alt, 2)
+        row["key_numbers"] = key_note
+        row["key_numbers_at_1_5"] = key_note_alt
     decision = dict(row.get("decision") or {})
-    alt = row.get("spread_gap_at_1_5")
+    alt = row.get("spread_gap_at_1_5_adjusted")
     if alt is None:
-        alt = row.get("spread_gap")
-    recomputed = lean_decision(row.get("spread_gap"), alt, row.get("total_gap"))
+        alt = row.get("spread_gap_at_1_5")
+    fitted = row.get("spread_gap_adjusted")
+    if fitted is None:
+        fitted = row.get("spread_gap")
+    if alt is None:
+        alt = fitted
+    recomputed = lean_decision(fitted, alt, row.get("total_gap"))
     if target == "total" and recomputed["total"] is not None:
         decision["total"] = recomputed["total"]
     if target == "spread" and recomputed["spread"] is not None:
