@@ -19,6 +19,12 @@ from nfl_advisor.grade import grade_log
 from nfl_advisor.logging_ops import parse_manual_adjust, parse_weather_adj, promote_draft, save_draft
 from nfl_advisor.model import HOME_PRIOR_N, qb_table, rerate, starters_from_ratings
 from nfl_advisor.synccheck import check_sync
+from nfl_advisor.verify import (
+    DEFAULT_AUTO_ACCEPT,
+    load_jsonish,
+    refuse_protected_out,
+    run_verify,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / "data" / "fixtures"
@@ -161,6 +167,43 @@ def _cmd_alert(args):
     return 0
 
 
+def _read_verify_input(args):
+    if args.input:
+        return load_jsonish(args.input, "input")
+    claims_given = args.claims is not None
+    evidence_given = args.evidence is not None
+    if claims_given or evidence_given:
+        return None
+    if sys.stdin.isatty():
+        raise OpsError("verify needs --input, --claims and --evidence, or JSON on stdin")
+    text = sys.stdin.read()
+    if not text.strip():
+        raise OpsError("verify needs --input, --claims and --evidence, or JSON on stdin")
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError as exc:
+        raise OpsError("verify stdin is not JSON") from exc
+
+
+def _cmd_verify(args):
+    if args.out:
+        refuse_protected_out(args.out)
+    input_payload = _read_verify_input(args)
+    claims = load_jsonish(args.claims, "claims") if args.claims is not None else None
+    evidence = load_jsonish(args.evidence, "evidence") if args.evidence is not None else None
+    payload = run_verify(
+        input_payload=input_payload,
+        claims=claims,
+        evidence=evidence,
+        auto_accept=args.auto_accept,
+        model=args.model,
+        timeout=args.timeout,
+        attempts=args.attempts,
+    )
+    _dump(payload, args.out)
+    return 0
+
+
 def build_parser():
     parser = argparse.ArgumentParser(prog="nfl-advisor", description="Weekly NFL ratings operations.")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -271,6 +314,26 @@ def build_parser():
     alert.add_argument("--qvals", default=str(FIXTURES / "qvals.json"))
     alert.add_argument("--out")
     alert.set_defaults(func=_cmd_alert)
+
+    verify = sub.add_parser(
+        "verify",
+        help="Check claims against evidence with TypeSafe Jev. Does not use the MCP connector.",
+    )
+    verify.add_argument("--input", help="JSON file with claims and evidence. Reads stdin when omitted.")
+    verify.add_argument("--claims", help="Claims JSON file, JSON string, or one claim. Overrides --input claims.")
+    verify.add_argument("--evidence", help="Evidence JSON file, JSON string, or one evidence document.")
+    verify.add_argument(
+        "--auto-accept", type=float, default=None,
+        help=f"Confidence at or above this stands as auto. Default {DEFAULT_AUTO_ACCEPT}.",
+    )
+    verify.add_argument("--model", default="jev-latest")
+    verify.add_argument("--timeout", type=float, default=60)
+    verify.add_argument("--attempts", type=int, default=3)
+    verify.add_argument(
+        "--out",
+        help="Write the JSON here instead of stdout. Refuses ratings.json, picks.json, and Page snapshots.",
+    )
+    verify.set_defaults(func=_cmd_verify)
     return parser
 
 
