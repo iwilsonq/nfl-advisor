@@ -17,6 +17,7 @@ python -m nfl_advisor sync-check
 python -m nfl_advisor draft --board board.json --out draft.json
 python -m nfl_advisor promote --draft draft.json --now 2026-12-08T12:00:00-08:00 --out promoted.json
 python -m nfl_advisor late-alert --board board.json --updates updates.json
+python -m nfl_advisor verify --input claims.json
 ```
 
 `fetch` writes the inputs those commands already read. `--out-dir` is the season-data directory (it can live outside the repo). `--for board` is the pre-slate pull: lines, kickoff-hour weather, and the raw injury list. `--for results` is the Tuesday pull: finals, closes, and the games, schedule, and passing boxes `rerate` reads. `--for all` writes both. Re-running replaces the same week instead of appending. `fetch` never writes `ratings.json` or `picks.json`, and it does not apply injuries.
@@ -114,6 +115,16 @@ python -m nfl_advisor page-update \
 `notes.json` is a list of `{"old": "...", "new": "..."}` exact replacements. Each `old` must occur once.
 
 Judgment calls for Jev are in `data/judgment/judgment_calls.json` and `data/judgment/jev_questions.json`. The fact-check answers are in `data/judgment/jev_answers.json`, one candidate per question. Jev only confirms text-sourced facts. It is never pick confidence and never rewrites published ratings.
+
+`verify` checks a list of factual claims against one or more evidence items by calling TypeSafe Jev over HTTP. It reads `TYPESAFE_API_KEY` from the environment and optional `TYPESAFE_ENDPOINT` (or `TYPESAFE_BASE_URL`). It does not wait for the Jev MCP connector. Each claim gets a Choice question with `supports`, `contradicts`, and `says_nothing`, which map to `verified`, `contradicted`, and `unsupported`. Confidence at or above `--auto-accept` (default 0.8) is `auto`; below that is `review`. The JSON includes a `jev_check` block with `checked_at`, `result`, `inputs_unconfirmed`, and `note`. The API key is never printed. `--out` refuses `ratings.json`, `picks.json`, and Page snapshots.
+
+```bash
+python -m nfl_advisor verify --input claims.json
+python -m nfl_advisor verify --claims claims.json --evidence evidence.json --auto-accept 0.8
+python -m nfl_advisor verify --claims '["MIN is -6.5"]' --evidence lines.json --out verify.json
+```
+
+`claims.json` is `{"claims": [...], "evidence": ...}`. A claim is a string or `{"id", "text"}`. Evidence is a string, `{"id", "text"}`, or a list of those.
 
 Tests use the committed fixtures and do not call the network:
 
