@@ -12,11 +12,17 @@ python -m nfl_advisor fetch --week 14 --for results --out-dir /path/season-data 
 python -m nfl_advisor rerate --games /path/season-data/games.json \
   --schedule /path/season-data/schedule.json --box /path/season-data/box_pass.json --out ratings_out.json
 python -m nfl_advisor board --week 15 --lines /path/season-data/lines/week15.json --data-dir /path/season-data
+python -m nfl_advisor board --week 16 --lines /path/season-data/lines/week16.json --date 2026-12-27
 python -m nfl_advisor grade --finals /path/season-data/finals/week14.json --closes /path/season-data/closes/week14.json
 python -m nfl_advisor sync-check
 python -m nfl_advisor draft --board board.json --out draft.json
+python -m nfl_advisor draft --board board.json --date 2026-12-27 --out draft-sunday.json
 python -m nfl_advisor promote --draft draft.json --now 2026-12-08T12:00:00-08:00 --out promoted.json
+python -m nfl_advisor promote --draft draft.json --date 2026-12-27 --now 2026-12-27T15:00:00-05:00 --out promoted.json
 python -m nfl_advisor late-alert --board board.json --updates updates.json
+python -m nfl_advisor verify-input --board board.json --lines /path/season-data/lines/week16.json \
+  --injuries /path/season-data/injuries/week16.json --weather /path/season-data/weather \
+  --date 2026-12-27 --out claims.json
 python -m nfl_advisor verify --input claims.json
 ```
 
@@ -58,7 +64,11 @@ python -m nfl_advisor draft --board board.json \
 
 Outdoor weather from `fetch` keeps the Open-Meteo hourly rate and the NWS gridpoint precipitation total for the six local hours starting one hour before kickoff (an 8:15 PM ET kickoff is 7 PM–1 AM ET). Each value has `fetched_at` and a source URL. A gap of 2 mm or more between the NWS total and the Open-Meteo rate times that window is a disagreement: both numbers stay, and the manifest warning names them. Open-Meteo HTTP 429 is a manifest warning. If a previous cache still has a rate, that cached rate is what gets compared. The manifest `weather` list is not left empty when either of those happens.
 
-`board` reads only the lines file you pass. An undated scoreboard snapshot needs `--seen-at`. Spread leans need 2.5 points on the fitted base and still 2.5 if that base is replaced by 1.5. The gap used for that bar is key-number adjusted: crossing 3, 6, or 7 counts for more than crossing 10 or 14, a dog getting a key number is worth more than the half point beside it, and a favorite laying a key number is worth less. The raw gap stays on the board next to the adjusted gap. Totals need 3 points after the shade and are not key-number adjusted. `draft` does not write the pick log. `promote` writes leans only before kickoff and refuses a draft marked not for the log. The Monday, December 7 Week 14 early board stays unlogged.
+`board` reads only the lines file you pass. An undated scoreboard snapshot needs `--seen-at`. Spread leans need 2.5 points on the fitted base and still 2.5 if that base is replaced by 1.5. The gap used for that bar is key-number adjusted: crossing 3, 6, or 7 counts for more than crossing 10 or 14, a dog getting a key number is worth more than the half point beside it, and a favorite laying a key number is worth less. The raw gap stays on the board next to the adjusted gap. Totals need 3 points after the shade and are not key-number adjusted. Each game also carries `qb_caveats` when either team is starting a backup or a first-time/rookie quarterback. That flag is metadata only: the spread, the shaded total, and the lean decision stay the same. An Over lean on such a game sets `over_lean_qb_caveat`. Questionable tags that leave the rated QB1 in place are not backup starts.
+
+`--date YYYY-MM-DD` on `board`, `draft`, and `promote` keeps games whose kickoff falls on that local date. Kickoffs in the files are UTC, so Sunday Night Football at `2026-12-28T01:20Z` matches Sunday `2026-12-27` in the default zone `America/New_York`. Pass `--tz America/Los_Angeles` (or another IANA zone) to change the day boundary. Omit `--date` and the commands keep every game, as before. `promote --date` writes only that day's leans and can be run again for a later day on the same draft.
+
+`draft` does not write the pick log. `promote` writes leans only before kickoff and refuses a draft marked not for the log. The Monday, December 7 Week 14 early board stays unlogged.
 
 `grade` keeps Ian's bets out of the model record. If an odds read and the ESPN summary close disagree, it reports both and does not pick a closing-line value. A new week can be graded from only that week's finals: a pick that already has a recorded W/L/P keeps it and still counts in the season record, and a pick with no result and no final is listed under `pending` instead of aborting the command. Repeat `--finals` to merge weeks; a later file wins on the same event id.
 
@@ -115,6 +125,14 @@ python -m nfl_advisor page-update \
 `notes.json` is a list of `{"old": "...", "new": "..."}` exact replacements. Each `old` must occur once.
 
 Judgment calls for Jev are in `data/judgment/judgment_calls.json` and `data/judgment/jev_questions.json`. The fact-check answers are in `data/judgment/jev_answers.json`, one candidate per question. Jev only confirms text-sourced facts. It is never pick confidence and never rewrites published ratings.
+
+`verify-input` builds that `--input` file from a board, a lines file, and optional injuries and weather. It is offline and deterministic. `--date` limits the payload to one game day. `--out` uses the same protected-path refusal as `verify`.
+
+```bash
+python -m nfl_advisor verify-input --board board.json --lines lines/week16.json \
+  --injuries injuries/week16.json --weather weather --date 2026-12-27 --out claims.json
+python -m nfl_advisor verify --input claims.json
+```
 
 `verify` checks a list of factual claims against one or more evidence items by calling TypeSafe Jev over HTTP. It reads `TYPESAFE_API_KEY` from the environment and optional `TYPESAFE_ENDPOINT` (or `TYPESAFE_BASE_URL`). It does not wait for the Jev MCP connector. Each claim gets a Choice question with `supports`, `contradicts`, and `says_nothing`, which map to `verified`, `contradicted`, and `unsupported`. Confidence at or above `--auto-accept` (default 0.8) is `auto`; below that is `review`. The JSON includes a `jev_check` block with `checked_at`, `result`, `inputs_unconfirmed`, and `note`. The API key is never printed. `--out` refuses `ratings.json`, `picks.json`, and Page snapshots.
 

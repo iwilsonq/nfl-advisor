@@ -12,6 +12,7 @@ from nfl_advisor.alerts import compare_late
 from nfl_advisor.board import build_board, load_lines
 from nfl_advisor.errors import OpsError
 from nfl_advisor.fetch import run_fetch
+from nfl_advisor.gameday import DEFAULT_TZ
 from nfl_advisor.page_update import update_page
 from nfl_advisor.http_client import Client
 from nfl_advisor.games import load_box, load_completed_games, read_json
@@ -25,6 +26,7 @@ from nfl_advisor.verify import (
     refuse_protected_out,
     run_verify,
 )
+from nfl_advisor.verify_input import run_verify_input
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / "data" / "fixtures"
@@ -59,11 +61,13 @@ def _cmd_board(args):
     ratings = read_json(args.ratings)
     lines = load_lines(args.lines)
     qvals = qb_table(read_json(args.qvals)) if args.qvals else {}
-    changes = read_json(args.injuries).get("qb_changes") if args.injuries else None
-    caveats = read_json(args.injuries).get("caveats") if args.injuries else None
+    injury_doc = read_json(args.injuries) if args.injuries else None
+    changes = injury_doc.get("qb_changes") if injury_doc else None
+    caveats = injury_doc.get("caveats") if injury_doc else None
     board = build_board(
         ratings, lines, qvals=qvals, seen_at=args.seen_at, qb_changes=changes, caveats=caveats,
         data_dir=None if args.data_dir == "" else args.data_dir, week=args.week,
+        date=args.date, tz_name=args.tz, injury_doc=injury_doc,
     )
     board["week"] = args.week
     _dump(board, args.out)
@@ -109,6 +113,7 @@ def _cmd_draft(args):
     adjustments.extend(parse_weather_adj(text) for text in args.weather_adj)
     draft = save_draft(
         board, not_for_log=args.not_for_log, reason=args.reason, adjustments=adjustments,
+        date=args.date, tz_name=args.tz,
     )
     _dump(draft, args.out)
     return 0
@@ -117,7 +122,9 @@ def _cmd_draft(args):
 def _cmd_promote(args):
     draft = read_json(args.draft)
     picks = read_json(args.picks)
-    updated, marked, added = promote_draft(draft, picks, now=args.now, logged_at=args.logged_at)
+    updated, marked, added = promote_draft(
+        draft, picks, now=args.now, logged_at=args.logged_at, date=args.date, tz_name=args.tz,
+    )
     _dump({"picks": updated, "draft": marked, "added": added}, args.out)
     return 0
 
@@ -204,6 +211,27 @@ def _cmd_verify(args):
     return 0
 
 
+def _cmd_verify_input(args):
+    payload = run_verify_input(
+        args.board, args.lines, injuries_path=args.injuries, weather_path=args.weather,
+        date=args.date, tz_name=args.tz, out=args.out,
+    )
+    if not args.out:
+        _dump(payload, None)
+    return 0
+
+
+def _add_game_date_flags(parser):
+    parser.add_argument(
+        "--date", default=None,
+        help="Keep only games whose kickoff falls on this YYYY-MM-DD in --tz. Omit to leave every game.",
+    )
+    parser.add_argument(
+        "--tz", default=DEFAULT_TZ,
+        help=f"Timezone for --date. Default {DEFAULT_TZ}.",
+    )
+
+
 def build_parser():
     parser = argparse.ArgumentParser(prog="nfl-advisor", description="Weekly NFL ratings operations.")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -229,6 +257,7 @@ def build_parser():
     board.add_argument("--qvals", default=str(FIXTURES / "qvals.json"))
     board.add_argument("--injuries", default=None)
     board.add_argument("--data-dir", default=str(ROOT), help="Season files used when a line does not include sit_home_pts. Weather is read from the cache only.")
+    _add_game_date_flags(board)
     board.add_argument("--out")
     board.set_defaults(func=_cmd_board)
 
@@ -267,6 +296,7 @@ def build_parser():
     )
     draft.add_argument("--not-for-log", action="store_true")
     draft.add_argument("--reason", default=None)
+    _add_game_date_flags(draft)
     draft.add_argument("--out")
     draft.set_defaults(func=_cmd_draft)
 
@@ -275,6 +305,7 @@ def build_parser():
     promote.add_argument("--picks", default=str(PUBLISHED / "picks.json"))
     promote.add_argument("--now", required=True, help="ISO timestamp the promote is running at.")
     promote.add_argument("--logged-at", default=None)
+    _add_game_date_flags(promote)
     promote.add_argument("--out")
     promote.set_defaults(func=_cmd_promote)
 
@@ -334,6 +365,24 @@ def build_parser():
         help="Write the JSON here instead of stdout. Refuses ratings.json, picks.json, and Page snapshots.",
     )
     verify.set_defaults(func=_cmd_verify)
+
+    verify_input = sub.add_parser(
+        "verify-input",
+        help="Build verify --input JSON from board, lines, injuries, and weather. Offline.",
+    )
+    verify_input.add_argument("--board", required=True, help="Board JSON from nfl board.")
+    verify_input.add_argument("--lines", required=True, help="Stamped lines JSON from fetch.")
+    verify_input.add_argument("--injuries", default=None, help="Fetched injuries JSON. Optional.")
+    verify_input.add_argument(
+        "--weather", default=None,
+        help="Weather directory of <espn id>.json files, or one JSON object keyed by event id.",
+    )
+    _add_game_date_flags(verify_input)
+    verify_input.add_argument(
+        "--out",
+        help="Write the JSON here instead of stdout. Refuses ratings.json, picks.json, and Page snapshots.",
+    )
+    verify_input.set_defaults(func=_cmd_verify_input)
     return parser
 
 
