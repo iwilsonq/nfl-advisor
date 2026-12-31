@@ -18,6 +18,7 @@ from nfl_advisor.http_client import Client
 from nfl_advisor.games import load_box, load_completed_games, read_json
 from nfl_advisor.grade import grade_log
 from nfl_advisor.logging_ops import parse_manual_adjust, parse_weather_adj, promote_draft, save_draft
+from nfl_advisor.export_feed import export_feed
 from nfl_advisor.fair_prob import DEFAULT_MARGIN_SD, DEFAULT_TOTAL_SD
 from nfl_advisor.markets import build_markets, format_table
 from nfl_advisor.model import HOME_PRIOR_N, qb_table, rerate, starters_from_ratings
@@ -210,6 +211,11 @@ def _cmd_markets(args):
         return 0
     _dump(payload, args.out)
     print(format_table(payload), end="", file=sys.stderr)
+    return 0
+
+
+def _cmd_export_feed(args):
+    export_feed(args.ratings, args.picks, args.out_dir, now=args.now)
     return 0
 
 
@@ -426,6 +432,20 @@ def build_parser():
         help="Write the markets JSON here instead of stdout. Refuses ratings.json, picks.json, and Page snapshots.",
     )
     markets.set_defaults(func=_cmd_markets)
+
+    export = sub.add_parser(
+        "export-feed",
+        help="Write ratings.json and picks.json in the football-feed/v1 dashboard format.",
+    )
+    export.add_argument("--ratings", required=True, help="Source ratings.json.")
+    export.add_argument("--picks", required=True, help="Source pick log picks.json.")
+    export.add_argument("--out-dir", required=True, help="Directory for the feed ratings.json and picks.json.")
+    export.add_argument(
+        "--now", default=None,
+        help="ISO timestamp for updated_at. Naive and Z times convert to America/Los_Angeles. "
+             "Defaults to the current Pacific time.",
+    )
+    export.set_defaults(func=_cmd_export_feed)
     return parser
 
 
