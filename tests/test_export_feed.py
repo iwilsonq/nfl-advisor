@@ -174,6 +174,20 @@ def test_atomic_write_replaces_from_same_folder(tmp_path, monkeypatch):
     assert (out / "ratings.json").read_text() == before
 
 
+def test_written_files_are_readable_or_keep_existing_mode(tmp_path):
+    out = tmp_path / "feed"
+    export_feed(FIX / "ratings.json", FIX / "picks.json", out, now=NOW)
+    for name in ("ratings.json", "picks.json"):
+        mode = (out / name).stat().st_mode & 0o777
+        assert mode == 0o644, f"{name} mode {oct(mode)} is not 0644"
+
+    (out / "ratings.json").chmod(0o664)
+    (out / "picks.json").chmod(0o640)
+    export_feed(FIX / "ratings.json", FIX / "picks.json", out, now="2026-12-31T13:00:00-08:00")
+    assert (out / "ratings.json").stat().st_mode & 0o777 == 0o664
+    assert (out / "picks.json").stat().st_mode & 0o777 == 0o640
+
+
 def test_refuses_out_dir_that_would_overwrite_sources(tmp_path):
     ratings = tmp_path / "ratings.json"
     picks = tmp_path / "picks.json"

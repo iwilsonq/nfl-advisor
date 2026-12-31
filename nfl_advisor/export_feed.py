@@ -664,10 +664,19 @@ def refuse_overwrite(out_dir, ratings_path, picks_path):
         )
 
 
+def _target_mode(dest):
+    """Keep an existing file's mode. New dashboard files are 0644 so another process can read them."""
+    try:
+        return dest.stat().st_mode & 0o777
+    except FileNotFoundError:
+        return 0o644
+
+
 def atomic_write_json(path, payload):
     """Write JSON to a temp file in the same folder, then os.replace."""
     dest = Path(path)
     dest.parent.mkdir(parents=True, exist_ok=True)
+    mode = _target_mode(dest)
     fd, tmp_name = tempfile.mkstemp(prefix=f".{dest.name}.", suffix=".tmp", dir=str(dest.parent))
     try:
         with os.fdopen(fd, "w") as handle:
@@ -675,6 +684,7 @@ def atomic_write_json(path, payload):
             handle.write("\n")
             handle.flush()
             os.fsync(handle.fileno())
+        os.chmod(tmp_name, mode)
         os.replace(tmp_name, dest)
     except Exception:
         try:
