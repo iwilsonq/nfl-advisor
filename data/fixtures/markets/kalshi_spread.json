@@ -1,0 +1,165 @@
+{
+ "cursor": "",
+ "markets": [
+  {
+   "ticker": "KXNFLSPREAD-26DEC31BALCIN-CIN2",
+   "yes_sub_title": "Cincinnati wins by over 1.5 points",
+   "yes_bid_dollars": "0.8100",
+   "yes_ask_dollars": "0.8200",
+   "last_price_dollars": "0.8100",
+   "volume_fp": "100.00",
+   "open_interest_fp": "90.00",
+   "status": "active"
+  },
+  {
+   "ticker": "KXNFLSPREAD-26DEC31BALCIN-CIN3",
+   "yes_sub_title": "Cincinnati wins by over 2.5 points",
+   "yes_bid_dollars": "0.8000",
+   "yes_ask_dollars": "0.8100",
+   "last_price_dollars": "0.8000",
+   "volume_fp": "100.00",
+   "open_interest_fp": "90.00",
+   "status": "active"
+  },
+  {
+   "ticker": "KXNFLSPREAD-26DEC31BALCIN-CIN4",
+   "yes_sub_title": "Cincinnati wins by over 3.5 points",
+   "yes_bid_dollars": "0.7300",
+   "yes_ask_dollars": "0.7400",
+   "last_price_dollars": "0.7300",
+   "volume_fp": "100.00",
+   "open_interest_fp": "90.00",
+   "status": "active"
+  },
+  {
+   "ticker": "KXNFLSPREAD-26DEC31BALCIN-CIN5",
+   "yes_sub_title": "Cincinnati wins by over 4.5 points",
+   "yes_bid_dollars": "0.7100",
+   "yes_ask_dollars": "0.7200",
+   "last_price_dollars": "0.7100",
+   "volume_fp": "100.00",
+   "open_interest_fp": "90.00",
+   "status": "active"
+  },
+  {
+   "ticker": "KXNFLSPREAD-26DEC31BALCIN-CIN6",
+   "yes_sub_title": "Cincinnati wins by over 5.5 points",
+   "yes_bid_dollars": "0.6800",
+   "yes_ask_dollars": "0.7000",
+   "last_price_dollars": "0.6800",
+   "volume_fp": "100.00",
+   "open_interest_fp": "90.00",
+   "status": "active"
+  },
+  {
+   "ticker": "KXNFLSPREAD-26DEC31BALCIN-CIN7",
+   "yes_sub_title": "Cincinnati wins by over 6.5 points",
+   "yes_bid_dollars": "0.6600",
+   "yes_ask_dollars": "0.6700",
+   "last_price_dollars": "0.6600",
+   "volume_fp": "100.00",
+   "open_interest_fp": "90.00",
+   "status": "active"
+  },
+  {
+   "ticker": "KXNFLSPREAD-26DEC31BALCIN-CIN8",
+   "yes_sub_title": "Cincinnati wins by over 7.5 points",
+   "yes_bid_dollars": "0.6000",
+   "yes_ask_dollars": "0.6100",
+   "last_price_dollars": "0.6000",
+   "volume_fp": "100.00",
+   "open_interest_fp": "90.00",
+   "status": "active"
+  },
+  {
+   "ticker": "KXNFLSPREAD-26DEC31BALCIN-CIN10",
+   "yes_sub_title": "Cincinnati wins by over 9.5 points",
+   "yes_bid_dollars": "0.5600",
+   "yes_ask_dollars": "0.5700",
+   "last_price_dollars": "0.5600",
+   "volume_fp": "100.00",
+   "open_interest_fp": "90.00",
+   "status": "active"
+  },
+  {
+   "ticker": "KXNFLSPREAD-26DEC31BALCIN-CIN11",
+   "yes_sub_title": "Cincinnati wins by over 10.5 points",
+   "yes_bid_dollars": "0.5100",
+   "yes_ask_dollars": "0.5200",
+   "last_price_dollars": "0.5100",
+   "volume_fp": "100.00",
+   "open_interest_fp": "90.00",
+   "status": "active"
+  },
+  {
+   "ticker": "KXNFLSPREAD-26DEC31BALCIN-CIN14",
+   "yes_sub_title": "Cincinnati wins by over 13.5 points",
+   "yes_bid_dollars": "0.4400",
+   "yes_ask_dollars": "0.4500",
+   "last_price_dollars": "0.4400",
+   "volume_fp": "100.00",
+   "open_interest_fp": "90.00",
+   "status": "active"
+  },
+  {
+   "ticker": "KXNFLSPREAD-26DEC31BALCIN-CIN15",
+   "yes_sub_title": "Cincinnati wins by over 14.5 points",
+   "yes_bid_dollars": "0.3900",
+   "yes_ask_dollars": "0.4000",
+   "last_price_dollars": "0.3900",
+   "volume_fp": "100.00",
+   "open_interest_fp": "90.00",
+   "status": "active"
+  },
+  {
+   "ticker": "KXNFLSPREAD-26DEC31BALCIN-CIN17",
+   "yes_sub_title": "Cincinnati wins by over 16.5 points",
+   "yes_bid_dollars": "0.3600",
+   "yes_ask_dollars": "0.3700",
+   "last_price_dollars": "0.3600",
+   "volume_fp": "100.00",
+   "open_interest_fp": "90.00",
+   "status": "active"
+  },
+  {
+   "ticker": "KXNFLSPREAD-26DEC31BALCIN-CIN18",
+   "yes_sub_title": "Cincinnati wins by over 17.5 points",
+   "yes_bid_dollars": "0.3200",
+   "yes_ask_dollars": "0.3300",
+   "last_price_dollars": "0.3200",
+   "volume_fp": "100.00",
+   "open_interest_fp": "90.00",
+   "status": "active"
+  },
+  {
+   "ticker": "KXNFLSPREAD-26DEC31BALCIN-BAL2",
+   "yes_sub_title": "Baltimore wins by over 1.5 points",
+   "yes_bid_dollars": "0.1400",
+   "yes_ask_dollars": "0.1500",
+   "last_price_dollars": "0.1400",
+   "volume_fp": "50.00",
+   "open_interest_fp": "40.00",
+   "status": "active"
+  },
+  {
+   "ticker": "KXNFLSPREAD-26DEC31BALCIN-BAL3",
+   "yes_sub_title": "Baltimore wins by over 2.5 points",
+   "yes_bid_dollars": "0.1300",
+   "yes_ask_dollars": "0.1400",
+   "last_price_dollars": "0.1300",
+   "volume_fp": "50.00",
+   "open_interest_fp": "40.00",
+   "status": "active"
+  },
+  {
+   "ticker": "KXNFLSPREAD-26DEC31BALCIN-BAL4",
+   "yes_sub_title": "Baltimore wins by over 3.5 points",
+   "yes_bid_dollars": "0.0900",
+   "yes_ask_dollars": "0.1000",
+   "last_price_dollars": "0.0900",
+   "volume_fp": "50.00",
+   "open_interest_fp": "40.00",
+   "status": "active"
+  }
+ ]
+}

@@ -1,0 +1,20 @@
+{
+ "week": 17,
+ "games": [
+  {
+   "id": "401873156",
+   "game": "BAL at CIN",
+   "home": "CIN",
+   "away": "BAL",
+   "kickoff": "2027-01-01T01:15:00Z",
+   "market": "CIN -11",
+   "market_home_margin": 11.0,
+   "market_total": 51.5,
+   "implied_home_margin": 9.07,
+   "implied_total_shaded": 51.14,
+   "spread_gap": -1.93,
+   "total_gap": -0.36,
+   "decision": {"spread": "pass", "total": "pass"}
+  }
+ ]
+}

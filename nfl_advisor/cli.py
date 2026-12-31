@@ -17,6 +17,8 @@ from nfl_advisor.http_client import Client
 from nfl_advisor.games import load_box, load_completed_games, read_json
 from nfl_advisor.grade import grade_log
 from nfl_advisor.logging_ops import parse_manual_adjust, parse_weather_adj, promote_draft, save_draft
+from nfl_advisor.markets import DEFAULT_TZ, build_markets, format_table
+from nfl_advisor.fair_prob import DEFAULT_MARGIN_SD, DEFAULT_TOTAL_SD
 from nfl_advisor.model import HOME_PRIOR_N, qb_table, rerate, starters_from_ratings
 from nfl_advisor.synccheck import check_sync
 from nfl_advisor.verify import (
@@ -185,6 +187,25 @@ def _read_verify_input(args):
         raise OpsError("verify stdin is not JSON") from exc
 
 
+def _cmd_markets(args):
+    if args.out:
+        refuse_protected_out(args.out)
+    board = read_json(args.board)
+    client = Client(timeout=args.timeout, attempts=args.attempts, polite_delay=0.2, sleep=time.sleep)
+    payload = build_markets(
+        board, client=client, date=args.date, tz_name=args.tz,
+        margin_sd=args.margin_sd, total_sd=args.total_sd,
+    )
+    if args.text:
+        print(format_table(payload), end="")
+        if args.out:
+            _dump(payload, args.out)
+        return 0
+    _dump(payload, args.out)
+    print(format_table(payload), end="", file=sys.stderr)
+    return 0
+
+
 def _cmd_verify(args):
     if args.out:
         refuse_protected_out(args.out)
@@ -334,6 +355,35 @@ def build_parser():
         help="Write the JSON here instead of stdout. Refuses ratings.json, picks.json, and Page snapshots.",
     )
     verify.set_defaults(func=_cmd_verify)
+
+    markets = sub.add_parser(
+        "markets",
+        help="Compare board numbers to public Kalshi and Polymarket prices. Read-only.",
+    )
+    markets.add_argument("--board", required=True, help="Board JSON from nfl board.")
+    markets.add_argument(
+        "--date", default=None,
+        help="Keep only games whose kickoff falls on this YYYY-MM-DD in --tz. Omit to leave every game.",
+    )
+    markets.add_argument(
+        "--tz", default=DEFAULT_TZ,
+        help=f"Timezone for --date. Default {DEFAULT_TZ}.",
+    )
+    markets.add_argument("--margin-sd", type=float, default=DEFAULT_MARGIN_SD,
+                         help="Normal fallback SD for margins when a ladder is thinner than 3 rungs.")
+    markets.add_argument("--total-sd", type=float, default=DEFAULT_TOTAL_SD,
+                         help="Normal fallback SD for totals when a ladder is thinner than 3 rungs.")
+    markets.add_argument("--timeout", type=float, default=20)
+    markets.add_argument("--attempts", type=int, default=3)
+    markets.add_argument(
+        "--text", action="store_true",
+        help="Print the compact comparison table. JSON still goes to --out or stdout when --text is omitted.",
+    )
+    markets.add_argument(
+        "--out",
+        help="Write the markets JSON here instead of stdout. Refuses ratings.json, picks.json, and Page snapshots.",
+    )
+    markets.set_defaults(func=_cmd_markets)
     return parser
 
 

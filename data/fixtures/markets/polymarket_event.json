@@ -1,0 +1,138 @@
+[
+ {
+  "slug": "nfl-bal-cin-2027-01-01",
+  "title": "Ravens vs. Bengals",
+  "eventDate": "2026-12-31",
+  "endDate": "2027-01-01T01:15:00Z",
+  "markets": [
+   {
+    "question": "Ravens vs. Bengals",
+    "slug": "nfl-bal-cin-2027-01-01",
+    "outcomes": "[\"Ravens\", \"Bengals\"]",
+    "outcomePrices": "[\"0.165\", \"0.835\"]",
+    "clobTokenIds": "[\"tok-bal\", \"tok-cin\"]",
+    "sportsMarketType": "moneyline",
+    "line": null,
+    "bestBid": 0.16,
+    "bestAsk": 0.17,
+    "lastTradePrice": 0.17,
+    "volume": "59931.9",
+    "liquidity": "700063.9"
+   },
+   {
+    "question": "Spread: Bengals (-10.5)",
+    "slug": "nfl-bal-cin-2027-01-01-spread-home-10pt5",
+    "outcomes": "[\"Bengals\", \"Ravens\"]",
+    "outcomePrices": "[\"0.515\", \"0.485\"]",
+    "clobTokenIds": "[\"tok-cin-105\", \"tok-bal-105\"]",
+    "sportsMarketType": "spreads",
+    "line": -10.5,
+    "bestBid": 0.51,
+    "bestAsk": 0.52,
+    "lastTradePrice": 0.52,
+    "volume": "25545",
+    "liquidity": "267535"
+   },
+   {
+    "question": "Spread: Bengals (-9.5)",
+    "slug": "nfl-bal-cin-2027-01-01-spread-home-9pt5",
+    "outcomes": "[\"Bengals\", \"Ravens\"]",
+    "outcomePrices": "[\"0.565\", \"0.435\"]",
+    "sportsMarketType": "spreads",
+    "line": -9.5,
+    "bestBid": 0.56,
+    "bestAsk": 0.57,
+    "lastTradePrice": 0.57,
+    "volume": "27036",
+    "liquidity": "205650"
+   },
+   {
+    "question": "Spread: Bengals (-13.5)",
+    "slug": "nfl-bal-cin-2027-01-01-spread-home-13pt5",
+    "outcomes": "[\"Bengals\", \"Ravens\"]",
+    "outcomePrices": "[\"0.435\", \"0.565\"]",
+    "sportsMarketType": "spreads",
+    "line": -13.5,
+    "bestBid": 0.43,
+    "bestAsk": 0.44,
+    "lastTradePrice": 0.44,
+    "volume": "2561",
+    "liquidity": "204783"
+   },
+   {
+    "question": "Spread: Bengals (-1.5)",
+    "slug": "nfl-bal-cin-2027-01-01-spread-home-1pt5",
+    "outcomes": "[\"Bengals\", \"Ravens\"]",
+    "outcomePrices": "[\"0.815\", \"0.185\"]",
+    "sportsMarketType": "spreads",
+    "line": -1.5,
+    "bestBid": 0.8,
+    "bestAsk": 0.83,
+    "lastTradePrice": 0.83,
+    "volume": "78",
+    "liquidity": "27033"
+   },
+   {
+    "question": "Spread: Bengals (-2.5)",
+    "slug": "nfl-bal-cin-2027-01-01-spread-home-2pt5",
+    "outcomes": "[\"Bengals\", \"Ravens\"]",
+    "outcomePrices": "[\"0.80\", \"0.20\"]",
+    "sportsMarketType": "spreads",
+    "line": -2.5,
+    "bestBid": 0.79,
+    "bestAsk": 0.81,
+    "lastTradePrice": 0.8,
+    "volume": "10",
+    "liquidity": "26728"
+   },
+   {
+    "question": "Ravens vs. Bengals: O/U 50.5",
+    "slug": "nfl-bal-cin-2027-01-01-total-50pt5",
+    "outcomes": "[\"Over\", \"Under\"]",
+    "outcomePrices": "[\"0.545\", \"0.455\"]",
+    "sportsMarketType": "totals",
+    "line": 50.5,
+    "bestBid": 0.54,
+    "bestAsk": 0.55,
+    "lastTradePrice": 0.55,
+    "volume": "2644",
+    "liquidity": "111807"
+   },
+   {
+    "question": "Ravens vs. Bengals: O/U 52.5",
+    "slug": "nfl-bal-cin-2027-01-01-total-52pt5",
+    "outcomes": "[\"Over\", \"Under\"]",
+    "outcomePrices": "[\"0.475\", \"0.525\"]",
+    "sportsMarketType": "totals",
+    "line": 52.5,
+    "bestBid": 0.47,
+    "bestAsk": 0.48,
+    "lastTradePrice": 0.48,
+    "volume": "433",
+    "liquidity": "128197"
+   },
+   {
+    "question": "Ravens vs. Bengals: O/U 48.5",
+    "slug": "nfl-bal-cin-2027-01-01-total-48pt5",
+    "outcomes": "[\"Over\", \"Under\"]",
+    "outcomePrices": "[\"0.605\", \"0.395\"]",
+    "sportsMarketType": "totals",
+    "line": 48.5,
+    "bestBid": 0.6,
+    "bestAsk": 0.61,
+    "lastTradePrice": 0.62,
+    "volume": "1.6",
+    "liquidity": "65807"
+   },
+   {
+    "question": "Ravens vs. Bengals: 1H Moneyline",
+    "slug": "nfl-bal-cin-2027-01-01-1h-moneyline",
+    "outcomes": "[\"Ravens\", \"Bengals\"]",
+    "outcomePrices": "[\"0.23\", \"0.77\"]",
+    "sportsMarketType": "first_half_moneyline",
+    "bestBid": 0.22,
+    "bestAsk": 0.24
+   }
+  ]
+ }
+]

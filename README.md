@@ -18,6 +18,7 @@ python -m nfl_advisor draft --board board.json --out draft.json
 python -m nfl_advisor promote --draft draft.json --now 2026-12-08T12:00:00-08:00 --out promoted.json
 python -m nfl_advisor late-alert --board board.json --updates updates.json
 python -m nfl_advisor verify --input claims.json
+python -m nfl_advisor markets --board board.json --date 2026-12-31 --out markets.json
 ```
 
 `fetch` writes the inputs those commands already read. `--out-dir` is the season-data directory (it can live outside the repo). `--for board` is the pre-slate pull: lines, kickoff-hour weather, and the raw injury list. `--for results` is the Tuesday pull: finals, closes, and the games, schedule, and passing boxes `rerate` reads. `--for all` writes both. Re-running replaces the same week instead of appending. `fetch` never writes `ratings.json` or `picks.json`, and it does not apply injuries.
@@ -125,6 +126,17 @@ python -m nfl_advisor verify --claims '["MIN is -6.5"]' --evidence lines.json --
 ```
 
 `claims.json` is `{"claims": [...], "evidence": ...}`. A claim is a string or `{"id", "text"}`. Evidence is a string, `{"id", "text"}`, or a list of those.
+
+`markets` reads a board JSON and compares each game to public Kalshi and Polymarket prices. It is read-only: public GET only, no orders, no portfolio, no credentials. `--date YYYY-MM-DD` keeps games whose kickoff falls on that day in `--tz` (default `America/New_York`). Each game and venue reports the moneyline both sides, the spread rung nearest the sportsbook number, and the total rung nearest the market total: buy price (the ask; a No buy is the complement of the yes bid), mid, our fair probability, and edge = fair − buy in percentage points. Exchange fees are ignored. The lean bar and the board decision are not changed.
+
+Kalshi event tickers use the US Eastern game date (`KXNFLGAME-26DEC31BALCIN`). Polymarket slugs use the UTC date of the event end (`nfl-bal-cin-2027-01-01` for a 8:15 PM ET kickoff). A missing market is reported and not invented.
+
+Fair probability uses the exchange ladder, shifted by the gap between the sportsbook number and our number: fair P(home by > k) = market P(home by > k + (market_margin − our_margin)), interpolated. Totals use the same shift. A query past the ladder end is extrapolated and clamped. A labeled normal fallback (`--margin-sd`, `--total-sd`) is used only when the ladder has fewer than three rungs.
+
+```bash
+python -m nfl_advisor markets --board board.json --out markets.json
+python -m nfl_advisor markets --board board.json --date 2026-12-31 --text
+```
 
 Tests use the committed fixtures and do not call the network:
 

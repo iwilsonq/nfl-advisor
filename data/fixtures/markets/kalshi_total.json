@@ -1,0 +1,55 @@
+{
+ "cursor": "",
+ "markets": [
+  {
+   "ticker": "KXNFLTOTAL-26DEC31BALCIN-50",
+   "yes_sub_title": "Over 49.5 points",
+   "yes_bid_dollars": "0.5700",
+   "yes_ask_dollars": "0.5800",
+   "last_price_dollars": "0.5700",
+   "volume_fp": "70.00",
+   "open_interest_fp": "60.00",
+   "status": "active"
+  },
+  {
+   "ticker": "KXNFLTOTAL-26DEC31BALCIN-51",
+   "yes_sub_title": "Over 50.5 points",
+   "yes_bid_dollars": "0.5400",
+   "yes_ask_dollars": "0.5500",
+   "last_price_dollars": "0.5400",
+   "volume_fp": "70.00",
+   "open_interest_fp": "60.00",
+   "status": "active"
+  },
+  {
+   "ticker": "KXNFLTOTAL-26DEC31BALCIN-52",
+   "yes_sub_title": "Over 51.5 points",
+   "yes_bid_dollars": "0.5000",
+   "yes_ask_dollars": "0.5100",
+   "last_price_dollars": "0.5000",
+   "volume_fp": "70.00",
+   "open_interest_fp": "60.00",
+   "status": "active"
+  },
+  {
+   "ticker": "KXNFLTOTAL-26DEC31BALCIN-53",
+   "yes_sub_title": "Over 52.5 points",
+   "yes_bid_dollars": "0.4700",
+   "yes_ask_dollars": "0.4900",
+   "last_price_dollars": "0.4700",
+   "volume_fp": "70.00",
+   "open_interest_fp": "60.00",
+   "status": "active"
+  },
+  {
+   "ticker": "KXNFLTOTAL-26DEC31BALCIN-54",
+   "yes_sub_title": "Over 53.5 points",
+   "yes_bid_dollars": "0.4500",
+   "yes_ask_dollars": "0.4600",
+   "last_price_dollars": "0.4500",
+   "volume_fp": "70.00",
+   "open_interest_fp": "60.00",
+   "status": "active"
+  }
+ ]
+}
