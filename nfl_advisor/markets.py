@@ -6,11 +6,10 @@ Exchange fees are ignored.
 
 from __future__ import annotations
 
-from datetime import date, datetime, timezone
-from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+from datetime import datetime, timezone
 
 from nfl_advisor.errors import OpsError
-from nfl_advisor.exchange_markets import fetch_game_markets, parse_kickoff
+from nfl_advisor.exchange_markets import fetch_game_markets
 from nfl_advisor.fair_prob import (
     DEFAULT_MARGIN_SD,
     DEFAULT_TOTAL_SD,
@@ -18,9 +17,9 @@ from nfl_advisor.fair_prob import (
     fair_home_win,
     fair_over,
 )
+from nfl_advisor.gameday import DEFAULT_TZ, filter_games_by_date, parse_game_date
 from nfl_advisor.http_client import Client
 
-DEFAULT_TZ = "America/New_York"
 FEES_NOTE = (
     "Exchange fees are ignored. Edge is our fair probability minus the buy price, "
     "in percentage points. This comparison does not change the lean bar or the board decision."
@@ -31,45 +30,6 @@ PROBABILITY_NOTE = (
     "A query past the last rung is extrapolated from the end slope and clamped. "
     "A labeled normal fallback is used only when the ladder has fewer than three rungs."
 )
-
-
-def parse_game_date(value):
-    if value is None or str(value).strip() == "":
-        return None
-    text = str(value).strip()
-    try:
-        return date.fromisoformat(text)
-    except ValueError as exc:
-        raise OpsError(f"--date must be YYYY-MM-DD, got {value!r}") from exc
-
-
-def resolve_tz(tz_name=None):
-    name = (tz_name or DEFAULT_TZ).strip() or DEFAULT_TZ
-    try:
-        return ZoneInfo(name)
-    except ZoneInfoNotFoundError as exc:
-        raise OpsError(f"unknown timezone {name!r}") from exc
-
-
-def game_on_date(game, game_date, tz_name=None):
-    wanted = parse_game_date(game_date) if not isinstance(game_date, date) else game_date
-    if wanted is None:
-        return True
-    kick = parse_kickoff(game.get("kickoff") if isinstance(game, dict) else None)
-    if kick is None:
-        label = None
-        if isinstance(game, dict):
-            label = game.get("game") or game.get("id")
-        raise OpsError(f"{label or 'a game'} has no kickoff, so --date cannot place it on a game day")
-    return kick.astimezone(resolve_tz(tz_name)).date() == wanted
-
-
-def filter_games_by_date(games, game_date, tz_name=None):
-    wanted = parse_game_date(game_date) if not isinstance(game_date, date) else game_date
-    if wanted is None:
-        return list(games or [])
-    resolve_tz(tz_name)
-    return [game for game in (games or []) if game_on_date(game, wanted, tz_name)]
 
 
 def _pp(fair, buy):

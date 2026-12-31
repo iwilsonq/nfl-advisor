@@ -7,7 +7,9 @@ import re
 from datetime import datetime, timezone
 
 from nfl_advisor.errors import OpsError
+from nfl_advisor.gameday import filter_games_by_date, filter_lines_document
 from nfl_advisor.model import HOME_PRIOR, SITUATIONAL_CAP, cap_sit
+from nfl_advisor.qb_caveat import attach_qb_caveats, game_qb_caveats
 
 SPREAD_BAR = 2.5
 TOTAL_BAR = 3.0
@@ -239,8 +241,18 @@ def _teams_by_abbr(ratings):
             "offense": float(team["offense"]),
             "defense": float(team["defense"]),
             "starting_qb": team["starting_qb"],
+            "backup_qb": team.get("backup_qb"),
+            "qb_status": team.get("qb_status"),
+            "qb_note": team.get("qb_note"),
+            "rookie": team.get("rookie"),
+            "first_start": team.get("first_start"),
         }
     return out
+
+
+def _qb_cards(ratings):
+    """Original team cards, including backup and note fields the number does not use."""
+    return {team["abbr"]: dict(team) for team in ratings["teams"]}
 
 
 def _games_from_document(document, seen_at):
@@ -302,27 +314,37 @@ def _attach_situational(games, data_dir, ratings):
 
 
 def build_board(ratings, lines_document, qvals=None, seen_at=None, qb_changes=None, caveats=None,
-                spread_bar=SPREAD_BAR, total_bar=TOTAL_BAR, data_dir=None, week=None):
+                spread_bar=SPREAD_BAR, total_bar=TOTAL_BAR, data_dir=None, week=None,
+                date=None, tz_name=None, injury_doc=None):
     if "base_home" not in ratings or "totals_shade" not in ratings:
         raise OpsError("ratings file has no base_home or totals shade")
     base = float(ratings["base_home"])
     shade = ratings["totals_shade"]["pts"] if isinstance(ratings["totals_shade"], dict) else float(ratings["totals_shade"])
     shade = float(shade)
     league = float(ratings.get("league_avg_ppg"))
+    cards = _qb_cards(ratings)
     teams = _teams_by_abbr(ratings)
     swap_notes = apply_confirmed_qb_swaps(teams, qvals or {}, qb_changes)
+    if date:
+        lines_document = filter_lines_document(lines_document, date, tz_name)
     games, stamp, source = _games_from_document(lines_document, seen_at)
+    if date:
+        games = filter_games_by_date(games, date, tz_name)
     _attach_situational(games, data_dir, ratings)
+    active_starters = {abbr: row["starting_qb"] for abbr, row in teams.items()}
     rows = []
     for game in games:
         home, away = game["home"], game["away"]
         if home not in teams or away not in teams:
             raise OpsError(f"{game.get('id')} teams {away} at {home} are not in the ratings")
+        qb_flags = game_qb_caveats(
+            game, cards, active_starters=active_starters, swap_notes=swap_notes, injury_doc=injury_doc,
+        )
         market = game.get("market")
         market_margin = parse_market(market, home) if market else None
         sit_raw = game.get("sit_home_pts")
         if sit_raw is None:
-            rows.append({
+            rows.append(attach_qb_caveats({
                 "id": game["id"],
                 "game": f"{away} at {home}",
                 "home": home,
@@ -334,7 +356,7 @@ def build_board(ratings, lines_document, qvals=None, seen_at=None, qb_changes=No
                 "decision": {"spread": "pass", "total": "pass"},
                 "missing": ["sit_home_pts"],
                 "note": "no situational number was supplied for this run; no lean is written",
-            })
+            }, qb_flags))
             continue
         implied, sit = implied_home_margin(
             teams[home]["overall"], teams[away]["overall"], base, float(sit_raw), bool(game.get("neutral"))
@@ -393,7 +415,8 @@ def build_board(ratings, lines_document, qvals=None, seen_at=None, qb_changes=No
             "weather_missing": bool(game.get("weather_missing")),
             "decision": decision,
         })
-    return {
+        attach_qb_caveats(rows[-1], qb_flags)
+    payload = {
         "lines_seen_at": stamp,
         "lines_source": source,
         "base_home": base,
@@ -408,6 +431,10 @@ def build_board(ratings, lines_document, qvals=None, seen_at=None, qb_changes=No
         "week": None if week is None else int(week),
         "games": rows,
     }
+    if date:
+        payload["game_date"] = str(date)
+        payload["game_date_tz"] = tz_name or "America/New_York"
+    return payload
 
 
 def load_lines(path):

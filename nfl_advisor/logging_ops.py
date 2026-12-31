@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 
 from nfl_advisor.board import LINE_RE, adjust_spread_gap, lean_decision, parse_market
 from nfl_advisor.errors import OpsError
+from nfl_advisor.gameday import DEFAULT_TZ, filter_games_by_date, parse_game_date
 
 MANUAL_SOURCE = "draft --manual-adjust"
 WEATHER_SOURCE = "draft --weather-adj"
@@ -197,10 +198,16 @@ def apply_draft_adjustments(games, adjustments):
     return copied, applied
 
 
-def save_draft(board, created_at=None, not_for_log=False, reason=None, adjustments=None):
+def save_draft(board, created_at=None, not_for_log=False, reason=None, adjustments=None,
+               date=None, tz_name=None):
     """Save a board as a draft. This does not touch the pick log."""
-    games, applied = apply_draft_adjustments(board.get("games") or [], adjustments)
-    return {
+    source_games = board.get("games") or []
+    if parse_game_date(date) is not None:
+        source_games = filter_games_by_date(source_games, date, tz_name or DEFAULT_TZ)
+        kept = {str(game.get("id")) for game in source_games}
+        adjustments = [row for row in (adjustments or []) if str(row.get("id")) in kept]
+    games, applied = apply_draft_adjustments(source_games, adjustments)
+    payload = {
         "status": "draft",
         "not_for_log": bool(not_for_log or board.get("not_for_log")),
         "reason": reason or board.get("reason"),
@@ -210,6 +217,10 @@ def save_draft(board, created_at=None, not_for_log=False, reason=None, adjustmen
         "adjustments": applied,
         "games": games,
     }
+    if parse_game_date(date) is not None:
+        payload["game_date"] = str(date)
+        payload["game_date_tz"] = tz_name or DEFAULT_TZ
+    return payload
 
 
 def _week(draft, game):
@@ -257,17 +268,26 @@ def _lean_rows(draft):
     return leans
 
 
-def promote_draft(draft, picks, now=None, logged_at=None):
+def promote_draft(draft, picks, now=None, logged_at=None, date=None, tz_name=None):
     """Append the draft's leans to the model pick log. Refuses after kickoff or when the draft is not for the log."""
     if draft.get("status") != "draft":
         raise OpsError("promote only accepts a draft")
     if draft.get("not_for_log"):
         why = draft.get("reason") or "this draft is marked not for the log"
         raise OpsError(f"refusing to promote: {why}")
-    if draft.get("promoted"):
+    wanted = parse_game_date(date)
+    if draft.get("promoted") and wanted is None:
+        raise OpsError("this draft was already promoted")
+    promoted_dates = list(draft.get("promoted_dates") or [])
+    if wanted is not None and str(wanted) in promoted_dates:
+        raise OpsError(f"this draft was already promoted for {wanted}")
+    if draft.get("promoted") and wanted is not None:
         raise OpsError("this draft was already promoted")
     moment = _now(now)
-    leans = _lean_rows(draft)
+    scoped = dict(draft)
+    if wanted is not None:
+        scoped["games"] = filter_games_by_date(draft.get("games") or [], wanted, tz_name or DEFAULT_TZ)
+    leans = _lean_rows(scoped)
     if not leans:
         raise OpsError("draft has no leans to promote")
     for lean in leans:
@@ -287,6 +307,20 @@ def promote_draft(draft, picks, now=None, logged_at=None):
     updated = dict(picks)
     updated["picks"] = existing
     marked = dict(draft)
-    marked["promoted"] = True
     marked["promoted_at"] = moment.isoformat()
+    if wanted is None:
+        marked["promoted"] = True
+    else:
+        promoted_dates.append(str(wanted))
+        marked["promoted_dates"] = promoted_dates
+        remaining = []
+        logged_ids = {str(row.get("espn_event_id")) for row in existing}
+        for game in draft.get("games") or []:
+            decision = game.get("decision") or {}
+            has_lean = decision.get("spread") in ("home", "away") or decision.get("total") in ("over", "under")
+            if has_lean and str(game.get("id")) not in logged_ids:
+                remaining.append(game)
+        marked["promoted"] = not remaining
+        marked["game_date"] = str(wanted)
+        marked["game_date_tz"] = tz_name or DEFAULT_TZ
     return updated, marked, added
